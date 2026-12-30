@@ -531,13 +531,13 @@
     let ANO_ATIVO = parseInt(localStorage.getItem('iasd_anoAtivo') || '2026');
 
     function mudarAno(ano) {
-        ANO_ATIVO = parseInt(ano);
-        localStorage.setItem('iasd_anoAtivo', ANO_ATIVO);
-        repopularSabados();
-        renderTodo();
-        updateProgresso();
-        document.getElementById('tituloPlanAnual').innerText = `🗓️ PLANEJAMENTO ANUAL ${ANO_ATIVO}`;
-    }
+    ANO_ATIVO = parseInt(ano);
+    localStorage.setItem('iasd_anoAtivo', ANO_ATIVO);
+    repopularSabados();
+    renderTodo();
+    updateProgresso();
+    document.getElementById('tituloPlanAnual').innerText = `🗓️ PLANEJAMENTO ANUAL ${ANO_ATIVO}`;
+}
 
     function repopularSabados() {
         const sel = document.getElementById('selSabadoCartao');
@@ -607,65 +607,58 @@
        Roda uma vez ao carregar. Não apaga nada — apenas reorganiza.
        ============================================================ */
     function migrarDadosParaMultiAno() {
-        const ANO_BASE = 2026;
-        let mudou = false;
+    const ANO_BASE = 2026;
+    let mudou = false;
+    const temChaveNumerica = (obj) => obj && typeof obj === 'object' && Object.keys(obj).some(k => !isNaN(k));
 
-        // 1. anciões: {0..11} -> {2026: {0..11}}
-        if (db.anciaos && !db.anciaos[ANO_BASE] && typeof db.anciaos[0] !== 'undefined' || (db.anciaos && Object.keys(db.anciaos).length > 0 && !Object.keys(db.anciaos).includes(String(ANO_BASE)))) {
-            const temChaveNumerica = db.anciaos && Object.keys(db.anciaos).some(k => !isNaN(k));
-            if (temChaveNumerica) {
-                db.anciaos = { [ANO_BASE]: db.anciaos };
-                mudou = true;
-            }
-        }
-        if (!db.anciaos) { db.anciaos = { [ANO_BASE]: {} }; mudou = true; }
-
-        // 2. mis_v3: {0..11} -> {2026: {0..11}}
-        if (db.mis_v3) {
-            const temChaveNumerica = Object.keys(db.mis_v3).some(k => !isNaN(k));
-            if (temChaveNumerica) {
-                db.mis_v3 = { [ANO_BASE]: db.mis_v3 };
-                mudou = true;
-            }
-        }
-        if (!db.mis_v3) { db.mis_v3 = { [ANO_BASE]: {} }; mudou = true; }
-
-        // 3. meta_anual: número -> {ano: número}
-        if (typeof db.meta_anual !== 'object' || db.meta_anual === null) {
-            db.meta_anual = { [ANO_BASE]: parseInt(db.meta_anual) || 15 };
-            mudou = true;
-        }
-
-        // 4. docs: {mes: [...]} -> {ano: {mes: [...]}}
-        if (db.docs) {
-            const temChaveMensal = Object.keys(db.docs).some(k => !isNaN(k));
-            if (temChaveMensal) {
-                db.docs = { [ANO_BASE]: db.docs };
-                mudou = true;
-            }
-        }
-        if (!db.docs) { db.docs = {}; mudou = true; }
-
-        // 5. trimestre_atual: string -> {ano: string}
-        if (typeof db.trimestre_atual === 'string') {
-            const anoRef = parseInt((db.trimestre_atual.split('-')[1]) || ANO_BASE);
-            db.trimestre_atual = { [anoRef]: db.trimestre_atual };
-            mudou = true;
-        }
-        if (!db.trimestre_atual) { db.trimestre_atual = {}; mudou = true; }
-
-        // 6. plan_anual: já é {ano: {mes: valor}}
-        if (!db.plan_anual) { db.plan_anual = {}; mudou = true; }
-        else if (Object.keys(db.plan_anual).some(k => !isNaN(k))) {
-            db.plan_anual = { [ANO_BASE]: db.plan_anual };
-            mudou = true;
-        }
-
-        if (mudou) {
-            console.log('[Migração] Dados reorganizados para multi-ano.');
-            save();
-        }
+    // 1. anciões
+    if (!db.anciaos || typeof db.anciaos !== 'object') {
+        db.anciaos = { [ANO_BASE]: {} }; mudou = true;
+    } else if (temChaveNumerica(db.anciaos)) {
+        db.anciaos = { [ANO_BASE]: db.anciaos }; mudou = true;
     }
+
+    // 2. mis_v3
+    if (!db.mis_v3 || typeof db.mis_v3 !== 'object') {
+        db.mis_v3 = { [ANO_BASE]: {} }; mudou = true;
+    } else if (temChaveNumerica(db.mis_v3)) {
+        db.mis_v3 = { [ANO_BASE]: db.mis_v3 }; mudou = true;
+    }
+
+    // 3. meta_anual
+    if (typeof db.meta_anual !== 'object' || db.meta_anual === null) {
+        db.meta_anual = { [ANO_BASE]: parseInt(db.meta_anual) || 15 }; mudou = true;
+    }
+
+    // 4. docs
+    if (!db.docs || typeof db.docs !== 'object') {
+        db.docs = {}; mudou = true;
+    } else if (temChaveNumerica(db.docs)) {
+        db.docs = { [ANO_BASE]: db.docs }; mudou = true;
+    }
+
+    // 5. trimestre_atual
+    if (typeof db.trimestre_atual === 'string') {
+        const anoRef = parseInt((db.trimestre_atual.split('-')[1]) || ANO_BASE);
+        db.trimestre_atual = { [anoRef]: db.trimestre_atual }; mudou = true;
+    } else if (!db.trimestre_atual || typeof db.trimestre_atual !== 'object') {
+        db.trimestre_atual = {}; mudou = true;
+    }
+
+    // 6. plan_anual
+    if (!db.plan_anual || typeof db.plan_anual !== 'object') {
+        db.plan_anual = {}; mudou = true;
+    } else if (temChaveNumerica(db.plan_anual)) {
+        db.plan_anual = { [ANO_BASE]: db.plan_anual }; mudou = true;
+    }
+
+    if (mudou) {
+        console.log('[Migração] Dados reorganizados para multi-ano. Salvando...');
+        // ATENÇÃO: NÃO chama save() aqui. O save será feito pelo caller.
+        return true;
+    }
+    return false;
+}
 
     /* Acesso seguro por ano */
     function getAnciaoAno(ano, mesIdx) { return db.anciaos?.[ano]?.[mesIdx] || ''; }
@@ -690,37 +683,59 @@
         db.meta_anual[ANO_ATIVO] = parseInt(val) || 0;
     }
 
-    dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
-        if(doc.exists) {
-            db = doc.data();
-            if(!db.unidades_acao) db.unidades_acao = {};
-            if(!db.lista_alunos_fixos) db.lista_alunos_fixos = {};
-            if(!db.historico_cartoes) db.historico_cartoes = {};
+    let MIGRACAO_RODANDO = false;   // trava anti-loop
+let MIGRACAO_FEITA = false;     // roda só uma vez por sessão
 
-            migrarDadosParaMultiAno();
+dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
+    if (MIGRACAO_RODANDO) {
+        console.log('[onSnapshot] Ignorado durante migração.');
+        return;
+    }
 
-            if(!db.trimestre_atual[ANO_ATIVO]) db.trimestre_atual[ANO_ATIVO] = obterTrimestreAtual();
+    if (doc.exists) {
+        db = doc.data();
+        if (!db.unidades_acao) db.unidades_acao = {};
+        if (!db.lista_alunos_fixos) db.lista_alunos_fixos = {};
+        if (!db.historico_cartoes) db.historico_cartoes = {};
 
-            verificarViradaTrimestre();
-            popularSeletorAno();
-            repopularSabados();
-            renderTodo();
-            updateProgresso();
-            renderAvisos();
-            if(db.cronograma) carregarCronograma(db.cronograma);
-            initCartaoUnidade();
+        // Migração roda UMA vez por sessão, fora do ciclo de save
+        if (!MIGRACAO_FEITA) {
+            MIGRACAO_RODANDO = true;
+            const precisouMigrar = migrarDadosParaMultiAno();
+            MIGRACAO_FEITA = true;
+            MIGRACAO_RODANDO = false;
+            if (precisouMigrar) {
+                // Salva FORA do onSnapshot para não criar loop
+                setTimeout(() => {
+                    dbCloud.collection('dados').doc('estrela_v102').set(db)
+                        .then(() => console.log('[Migração] Salva com sucesso.'))
+                        .catch(e => console.error('[Migração] Erro ao salvar:', e));
+                }, 500);
+            }
         }
-        else {
-            db = {
-                senhas:{admin:'123456'}, anciaos:{2026:{}}, apoio_anciao:{},
-                eventos_especiais:{}, docs:{}, escalas:{}, mis_v3:{2026:{}},
-                regras_manuais:{}, plan_anual:{}, links_externos:[],
-                meta_anual:{2026:15}, unidades_acao:{}, lista_alunos_fixos:{},
-                historico_cartoes:{}, trimestre_atual:{2026: obterTrimestreAtual()}
-            };
-            save();
-        }
-    });
+
+        if (!db.trimestre_atual[ANO_ATIVO]) db.trimestre_atual[ANO_ATIVO] = obterTrimestreAtual();
+
+        verificarViradaTrimestre();
+        popularSeletorAno();
+        repopularSabados();
+        renderTodo();
+        updateProgresso();
+        renderAvisos();
+        if (db.cronograma) carregarCronograma(db.cronograma);
+        initCartaoUnidade();
+    }
+    else {
+        db = {
+            senhas:{admin:'123456'}, anciaos:{2026:{}}, apoio_anciao:{},
+            eventos_especiais:{}, docs:{}, escalas:{}, mis_v3:{2026:{}},
+            regras_manuais:{}, plan_anual:{}, links_externos:[],
+            meta_anual:{2026:15}, unidades_acao:{}, lista_alunos_fixos:{},
+            historico_cartoes:{}, trimestre_atual:{2026: obterTrimestreAtual()}
+        };
+        save();
+    }
+});
 
     function showStatus(txt, classe) { const el = document.getElementById('saveIndicator'); el.innerText = txt; el.className = classe; el.style.display = "block"; if(classe === 'saved') setTimeout(() => { el.style.display = "none"; }, 2000); }
     function save() { showStatus("Salvando...", "saving"); dbCloud.collection('dados').doc('estrela_v102').set(db).then(() => { showStatus("✅ Alterações Salvas", "saved"); }).catch(e => alert("Erro ao salvar: " + e.message)); }
@@ -747,12 +762,12 @@
     function popularListaSabadosSeletor() { repopularSabados(); }
 
     function verificarViradaTrimestre() {
-        const tAtual = obterTrimestreAtual();
-        if(db.trimestre_atual[ANO_ATIVO] && db.trimestre_atual[ANO_ATIVO] !== tAtual) {
-            db.trimestre_atual[ANO_ATIVO] = tAtual;
-            save();
-        }
+    const tAtual = obterTrimestreAtual();
+    if (!db.trimestre_atual[ANO_ATIVO]) {
+        db.trimestre_atual[ANO_ATIVO] = tAtual;
+        // não salva aqui — deixa o próximo save natural cuidar
     }
+}
 
     function confirmarLimpezaTrimestre() {
         if(confirm("Você confirma que já baixou os PDFs e deseja APAGAR os cartões deste trimestre?")) {
