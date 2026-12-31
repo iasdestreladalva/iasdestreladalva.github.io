@@ -8,160 +8,232 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
-        :root {
-            --blue: #1a365d; --bg: #0d1b2a; --neon: #00d2ff; --gold: #ffd700;
-            --orange: #ff7f50; --dark: #16213e; --green: #2ecc71; --red: #ff4757;
-            --surface: #0f172a; --border: #334155; --text: #e6f1ff;
-        }
-        /* Tema claro opcional */
-        body.light-theme {
-            --bg: #f1f5f9; --dark: #e2e8f0; --surface: #ffffff;
-            --border: #cbd5e1; --text: #0f172a; --blue: #1e40af;
-        }
-        body.light-theme .admin-section { background: #f8fafc; }
-        body.light-theme .input-dark { background: #fff !important; color: #000 !important; border-color: #cbd5e1; }
-        body.light-theme #userWelcomeBar { color: #0f172a; }
-        body.light-theme .section-header { background: #e2e8f0; }
-        body.light-theme .card-bege { box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
-        body.light-theme .pop-content { background: #fff; color: #0f172a; }
-        body.light-theme .tabla-secre { color: #0f172a; }
-        body.light-theme .tabla-secre td { border-color: #cbd5e1; }
+        :root { --blue:#1a365d; --bg:#0d1b2a; --neon:#00d2ff; --gold:#ffd700; --orange:#ff7f50; --dark:#16213e; --green:#2ecc71; --red:#ff4757; --surface:#0f172a; --border:#334155; --text:#e6f1ff; }
+        body.light-theme { --bg:#f1f5f9; --dark:#e2e8f0; --surface:#ffffff; --border:#cbd5e1; --text:#0f172a; --blue:#1e40af; }
+        body.light-theme .input-dark { background:#fff !important; color:#000 !important; border-color:#cbd5e1; }
+        body.light-theme #userWelcomeBar { color:#0f172a; }
+        body.light-theme .section-header { background:#e2e8f0; }
+        body.light-theme .pop-content { background:#fff; color:#0f172a; }
+        body.light-theme .tabla-secre { color:#0f172a; }
+        body.light-theme .tabla-secre td { border-color:#cbd5e1; }
+        body.light-theme #headerTopo { background:rgba(255,255,255,0.92); }
 
-        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 10px; transition: background 0.3s, color 0.3s; }
-        .container { max-width: 1580px; margin: auto; }
+        body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; margin:0; padding:10px; transition:background 0.3s, color 0.3s; }
+        .container { max-width:1580px; margin:auto; }
 
-        #saveIndicator { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); padding: 8px 25px; border-radius: 30px; font-weight: bold; font-size: 0.9rem; z-index: 20000; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        .saving { background: var(--orange); color: white; border: 2px solid white; }
-        .saved { background: var(--green); color: white; border: 2px solid white; }
+        #saveIndicator { position:fixed; top:15px; left:50%; transform:translateX(-50%); padding:8px 25px; border-radius:30px; font-weight:bold; font-size:0.9rem; z-index:20000; display:none; box-shadow:0 4px 15px rgba(0,0,0,0.5); }
+        .saving { background:var(--orange); color:white; border:2px solid white; }
+        .saved { background:var(--green); color:white; border:2px solid white; }
 
-        .btn-modern { padding: 8px 15px; border-radius: 20px; border: 1px solid var(--neon); background: transparent; color: var(--neon); cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 0.8rem; }
-        .btn-modern:hover { background: var(--neon); color: var(--blue); box-shadow: 0 0 10px var(--neon); }
+        .btn-modern { padding:8px 15px; border-radius:20px; border:1px solid var(--neon); background:transparent; color:var(--neon); cursor:pointer; font-weight:bold; transition:0.3s; font-size:0.8rem; }
+        .btn-modern:hover { background:var(--neon); color:var(--blue); box-shadow:0 0 10px var(--neon); }
 
-        /* Header fixo e responsivo */
-        #headerTopo {
-            position: sticky; top: 0; z-index: 9000;
-            background: rgba(13, 27, 42, 0.92);
-            backdrop-filter: blur(8px);
-            padding: 10px 15px;
-            border-bottom: 1px solid var(--border);
-            border-radius: 0 0 12px 12px;
-            margin-bottom: 15px;
-        }
-        body.light-theme #headerTopo { background: rgba(255,255,255,0.92); }
+        #headerTopo { position:sticky; top:0; z-index:9000; background:rgba(13,27,42,0.92); backdrop-filter:blur(8px); padding:10px 15px; border-bottom:1px solid var(--border); border-radius:0 0 12px 12px; margin-bottom:15px; }
+        #userWelcomeBar { display:none; background:rgba(0,210,255,0.1); border:1px solid var(--neon); padding:12px 20px; border-radius:8px; margin-bottom:15px; font-size:0.95rem; color:#fff; text-align:center; }
 
-        #userWelcomeBar { display: none; background: rgba(0, 210, 255, 0.1); border: 1px solid var(--neon); padding: 12px 20px; border-radius: 8px; margin-bottom: 15px; font-size: 0.95rem; color: #fff; text-align: center; }
-        .admin-box { display: none; background: var(--surface); border: 2px solid var(--orange); padding: 20px; border-radius: 12px; margin-bottom: 20px; }
-        .admin-grid { display: grid; grid-template-columns: 200px 1.2fr 2fr 1.2fr; gap: 15px; align-items: start; }
-        .admin-section {
-            background: rgba(255,255,255,0.03); padding: 15px; border-radius: 10px;
-            border: 1px solid var(--border); height: auto; min-height: 520px;
-            position: relative; transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .admin-section:hover { box-shadow: 0 4px 15px rgba(0, 210, 255, 0.1); }
-        .admin-section h4 {
-            margin: -15px -15px 15px -15px; padding: 12px 15px;
-            background: linear-gradient(90deg, var(--blue), var(--dark));
-            color: var(--gold); border-radius: 10px 10px 0 0; font-size: 0.85rem;
-            border-bottom: 2px solid var(--gold); letter-spacing: 0.5px;
-        }
+        .admin-box { display:none; background:var(--surface); border:2px solid var(--orange); padding:20px; border-radius:12px; margin-bottom:20px; }
+        .admin-grid { display:grid; grid-template-columns:200px 1.2fr 2fr 1.2fr; gap:15px; align-items:start; }
+        .admin-section { background:rgba(255,255,255,0.03); padding:15px; border-radius:10px; border:1px solid var(--border); height:auto; min-height:520px; position:relative; transition:transform 0.2s, box-shadow 0.2s; }
+        .admin-section:hover { box-shadow:0 4px 15px rgba(0,210,255,0.1); }
+        .admin-section h4 { margin:-15px -15px 15px -15px; padding:12px 15px; background:linear-gradient(90deg, var(--blue), var(--dark)); color:var(--gold); border-radius:10px 10px 0 0; font-size:0.85rem; border-bottom:2px solid var(--gold); letter-spacing:0.5px; }
 
-        .input-dark { width: 100%; background: #000 !important; color: #fff !important; border: 1px solid #444; font-size: 0.8rem; padding: 8px; border-radius: 6px; box-sizing: border-box; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
-        .input-dark:focus { border-color: var(--neon) !important; box-shadow: 0 0 0 2px rgba(0, 210, 255, 0.25); }
-        .btn-min { display: block; width: 100%; padding: 8px; margin-bottom: 6px; background: none; border: 1px solid var(--neon); color: var(--neon); cursor: pointer; border-radius: 8px; font-weight: bold; font-size: 0.7rem; transition: 0.2s; }
-        .btn-min:hover { transform: translateX(2px); }
-        .btn-min.active { background: var(--neon) !important; color: var(--blue) !important; }
+        .input-dark { width:100%; background:#000 !important; color:#fff !important; border:1px solid #444; font-size:0.8rem; padding:8px; border-radius:6px; box-sizing:border-box; outline:none; transition:border-color 0.2s, box-shadow 0.2s; }
+        .input-dark:focus { border-color:var(--neon) !important; box-shadow:0 0 0 2px rgba(0,210,255,0.25); }
+        .btn-min { display:block; width:100%; padding:8px; margin-bottom:6px; background:none; border:1px solid var(--neon); color:var(--neon); cursor:pointer; border-radius:8px; font-weight:bold; font-size:0.7rem; transition:0.2s; }
+        .btn-min:hover { transform:translateX(2px); }
+        .btn-min.active { background:var(--neon) !important; color:var(--blue) !important; }
 
-        #areaEscalaPrincipal { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; border-radius: 10px 10px 0 0; }
+        #areaEscalaPrincipal { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:10px; border-radius:10px 10px 0 0; }
+        table#tabela-main { width:100%; border-collapse:collapse; background:white; color:black; min-width:1000px; }
+        #tabela-main th { background:#f1f5f9; padding:10px; border:1px solid #cbd5e1; color:var(--blue); font-size:0.9rem; }
+        #tabela-main td { border:1px solid #cbd5e1; padding:4px; text-align:center; font-weight:bold; }
 
-        table#tabela-main { width: 100%; border-collapse: collapse; background: white; color: black; min-width: 1000px; }
-        #tabela-main th { background: #f1f5f9; padding: 10px; border: 1px solid #cbd5e1; color: var(--blue); font-size: 0.9rem; }
-        #tabela-main td { border: 1px solid #cbd5e1; padding: 4px; text-align: center; font-weight: bold; }
+        .hoje { outline:3px solid var(--gold) !important; position:relative; z-index:5; box-shadow:0 0 15px rgba(255,215,0,0.5); }
+        .auto-expand { width:100%; background:transparent !important; border:none !important; resize:none; overflow:hidden; text-align:center; font-family:inherit; font-weight:bold; font-size:1rem; display:block; padding:8px 0; outline:none; min-width:120px; white-space:pre-wrap; }
+        .conflito { color:var(--red) !important; text-decoration:underline; font-weight:900 !important; }
 
-        .hoje { outline: 3px solid var(--gold) !important; position: relative; z-index: 5; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
-
-        .auto-expand { width: 100%; background: transparent !important; border: none !important; resize: none; overflow: hidden; text-align: center; font-family: inherit; font-weight: bold; font-size: 1rem; display: block; padding: 8px 0; outline: none; min-width: 120px; white-space: pre-wrap; }
-        .conflito { color: var(--red) !important; text-decoration: underline; font-weight: 900 !important; }
-
-        .progress-container { background: #000; border-radius: 10px; height: 25px; width: 100%; margin-top: 8px; position: relative; overflow: hidden; border: 1px solid var(--gold); }
-        .progress-bar { background: linear-gradient(90deg, var(--gold), #ffa500); height: 100%; transition: width 0.6s; width: 0%; }
-        .progress-text { position: absolute; width: 100%; text-align: center; font-size: 0.75rem; font-weight: bold; line-height: 25px; color: white; text-shadow: 1px 1px 2px black; z-index: 1; }
+        .progress-container { background:#000; border-radius:10px; height:25px; width:100%; margin-top:8px; position:relative; overflow:hidden; border:1px solid var(--gold); }
+        .progress-bar { background:linear-gradient(90deg, var(--gold), #ffa500); height:100%; transition:width 0.6s; width:0%; }
+        .progress-text { position:absolute; width:100%; text-align:center; font-size:0.75rem; font-weight:bold; line-height:25px; color:white; text-shadow:1px 1px 2px black; z-index:1; }
 
         .overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:100000; align-items:center; justify-content:center; }
-        .pop-content { background:var(--bg); border:3px solid var(--orange); padding:25px; border-radius:15px; width:95%; max-width:600px; max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
+        .pop-content { background:var(--bg); border:3px solid var(--orange); padding:25px; border-radius:15px; width:95%; max-width:600px; max-height:90vh; overflow-y:auto; box-sizing:border-box; }
         .btn-fechar { width:100%; padding:15px; background:red; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; margin-top:15px; }
 
-        #viewContainer { width: 100%; height: 100%; min-height: 60vh; display: flex; align-items: center; justify-content: center; overflow: auto; }
-        #viewContainer img { max-width: 100%; max-height: 100%; object-fit: contain; }
-        #viewContainer iframe { width: 100%; height: 100%; border: none; min-height: 65vh; }
+        #viewContainer { width:100%; height:100%; min-height:60vh; display:flex; align-items:center; justify-content:center; overflow:auto; background:#000; border-radius:6px; padding:10px; }
+        #viewContainer img { max-width:100%; max-height:100%; object-fit:contain; }
+        #viewContainer canvas { max-width:100%; display:block; margin:0 auto; }
 
-        .row-especial { background-color: #fff4e6 !important; }
-        .row-especial td { border-color: #ffd8a8 !important; }
-        .row-ministerio { background-color: #e3f2fd !important; }
-        .row-ministerio td { border-color: #bbdefb !important; }
+        .row-especial { background-color:#fff4e6 !important; }
+        .row-especial td { border-color:#ffd8a8 !important; }
+        .row-ministerio { background-color:#e3f2fd !important; }
+        .row-ministerio td { border-color:#bbdefb !important; }
 
-        #newsTicker { background: var(--red); color: white; padding: 8px; font-weight: bold; overflow: hidden; white-space: nowrap; border-radius: 5px; margin-bottom: 10px; display: none; }
-        #newsTicker span { display: inline-block; padding-left: 100%; animation: ticker 25s linear infinite; }
-        @keyframes ticker { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
+        #newsTicker { background:var(--red); color:white; padding:8px; font-weight:bold; overflow:hidden; white-space:nowrap; border-radius:5px; margin-bottom:10px; display:none; }
+        #newsTicker span { display:inline-block; padding-left:100%; animation:ticker 25s linear infinite; }
+        @keyframes ticker { 0% { transform:translate(0,0); } 100% { transform:translate(-100%,0); } }
 
-        .cron-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 20000; align-items: center; justify-content: center; padding: 20px; }
-        .cron-container { background: white; color: black; padding: 25px; border-radius: 15px; width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.5); position: relative; }
+        .cron-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:20000; align-items:center; justify-content:center; padding:20px; }
+        .cron-container { background:white; color:black; padding:25px; border-radius:15px; width:100%; max-width:800px; max-height:90vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,0.5); position:relative; }
 
-        #btnTopo { position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background: var(--neon); color: var(--blue); border: none; font-weight: bold; font-size: 1.5rem; cursor: pointer; display: none; z-index: 999; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        #btnTopo { position:fixed; bottom:20px; right:20px; width:50px; height:50px; border-radius:50%; background:var(--neon); color:var(--blue); border:none; font-weight:bold; font-size:1.5rem; cursor:pointer; display:none; z-index:999; box-shadow:0 4px 10px rgba(0,0,0,0.3); }
 
-        .card-bege { background: #fdf5e6; color: #5d4037; padding: 25px; border-radius: 12px; width: 100%; box-sizing: border-box; border: 2px solid #d7ccc8; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-top: 15px; }
-        .card-bege table { width: 100%; border-collapse: collapse; background: white; color: #333; margin-bottom: 20px; }
-        .card-bege th { background: #efebe9; padding: 10px; border: 1px solid #d7ccc8; font-size: 0.65rem; color: #5d4037; text-transform: uppercase; }
-        .card-bege td { border: 1px solid #d7ccc8; padding: 4px; text-align: center; }
-        .input-aluno { width: 95%; border: 1px solid #d7ccc8; padding: 8px; border-radius: 4px; font-weight: bold; }
-        .crm-oficial { background: #e0d5c1; padding: 15px; border-radius: 8px; border: 1px solid #c5b8a5; }
-        .crm-item { display: flex; justify-content: space-between; align-items: center; padding: 7px; border-bottom: 1px solid rgba(121, 85, 72, 0.2); font-size: 0.85rem; font-weight: 600; color: #4e342e; }
-        .crm-item b { background: #795548; color: white; padding: 2px 10px; border-radius: 4px; min-width: 35px; text-align: center; }
-        .area-missao { background: #efebe9; padding: 12px; border-radius: 8px; border: 1px solid #d7ccc8; margin-top: 10px; }
-        .row-missao { display: grid; grid-template-columns: 1fr 110px 70px; gap: 8px; align-items: center; margin-bottom: 5px; }
-        .input-qtd { width: 100%; padding: 6px; text-align: center; border: 1px solid #795548; border-radius: 4px; font-weight: bold; }
-        .dashboard-cartao { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
-        .chart-box-cartao { background: white; padding: 20px; border-radius: 12px; height: 320px; }
+        .card-bege { background:#fdf5e6; color:#5d4037; padding:25px; border-radius:12px; width:100%; box-sizing:border-box; border:2px solid #d7ccc8; box-shadow:0 10px 30px rgba(0,0,0,0.5); margin-top:15px; }
+        .card-bege table { width:100%; border-collapse:collapse; background:white; color:#333; margin-bottom:20px; }
+        .card-bege th { background:#efebe9; padding:10px; border:1px solid #d7ccc8; font-size:0.65rem; color:#5d4037; text-transform:uppercase; }
+        .card-bege td { border:1px solid #d7ccc8; padding:4px; text-align:center; }
+        .input-aluno { width:95%; border:1px solid #d7ccc8; padding:8px; border-radius:4px; font-weight:bold; }
+        .crm-oficial { background:#e0d5c1; padding:15px; border-radius:8px; border:1px solid #c5b8a5; }
+        .crm-item { display:flex; justify-content:space-between; align-items:center; padding:7px; border-bottom:1px solid rgba(121,85,72,0.2); font-size:0.85rem; font-weight:600; color:#4e342e; }
+        .crm-item b { background:#795548; color:white; padding:2px 10px; border-radius:4px; min-width:35px; text-align:center; }
+        .area-missao { background:#efebe9; padding:12px; border-radius:8px; border:1px solid #d7ccc8; margin-top:10px; }
+        .row-missao { display:grid; grid-template-columns:1fr 110px 70px; gap:8px; align-items:center; margin-bottom:5px; }
+        .input-qtd { width:100%; padding:6px; text-align:center; border:1px solid #795548; border-radius:4px; font-weight:bold; }
+        .dashboard-cartao { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px; }
+        .chart-box-cartao { background:white; padding:20px; border-radius:12px; height:320px; }
 
-        .section-header { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 10px 20px; border-radius: 8px; margin-top: 25px; border: 1px solid var(--border); cursor: pointer; user-select: none; transition: background 0.2s; }
-        .section-header:hover { background: rgba(0, 210, 255, 0.1); }
-        .section-header h3 { margin: 0; font-size: 1.1rem; }
-        .section-toggle-btn { background: transparent; border: 1px solid var(--neon); color: var(--neon); border-radius: 50%; width: 28px; height: 28px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .section-header { display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:10px 20px; border-radius:8px; margin-top:25px; border:1px solid var(--border); cursor:pointer; user-select:none; transition:background 0.2s; }
+        .section-header:hover { background:rgba(0,210,255,0.1); }
+        .section-header h3 { margin:0; font-size:1.1rem; }
+        .section-toggle-btn { background:transparent; border:1px solid var(--neon); color:var(--neon); border-radius:50%; width:28px; height:28px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; }
 
-        .tabla-secre { width: 100%; border-collapse: collapse; margin-top: 15px; color: white; font-size: 0.85rem; }
-        .tabla-secre th { background: var(--blue); color: var(--neon); border: 1px solid var(--border); padding: 8px; }
-        .tabla-secre td { border: 1px solid var(--border); padding: 8px; text-align: center; }
-        .row-total-secre { background: rgba(0, 210, 255, 0.15); font-weight: bold; color: var(--gold); }
+        .tabla-secre { width:100%; border-collapse:collapse; margin-top:15px; color:white; font-size:0.85rem; }
+        .tabla-secre th { background:var(--blue); color:var(--neon); border:1px solid var(--border); padding:8px; }
+        .tabla-secre td { border:1px solid var(--border); padding:8px; text-align:center; }
+        .row-total-secre { background:rgba(0,210,255,0.15); font-weight:bold; color:var(--gold); }
 
-        /* Seletor de ano destacado */
-        #selAno {
-            border-color: var(--gold) !important; color: var(--gold) !important;
-            font-weight: 900; font-size: 1rem; letter-spacing: 1px;
-            text-align: center; cursor: pointer;
-            background: rgba(255, 215, 0, 0.08) !important;
-        }
-        #selAno:hover { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+        #selAno { border-color:var(--gold) !important; color:var(--gold) !important; font-weight:900; font-size:1rem; letter-spacing:1px; text-align:center; cursor:pointer; background:rgba(255,215,0,0.08) !important; }
+        #selAno:hover { box-shadow:0 0 10px rgba(255,215,0,0.5); }
 
-        /* Menu barra */
-        #menuNavegacaoGeral {
-            background: rgba(255,255,255,0.02);
-            padding: 10px; border-radius: 10px;
+        #menuNavegacaoGeral { background:rgba(255,255,255,0.02); padding:10px; border-radius:10px; border:1px solid var(--border); }
+        #menuNavegacaoGeral .btn-modern { transition:all 0.25s; position:relative; }
+        #menuNavegacaoGeral .btn-modern:hover { transform:translateY(-2px); }
+
+        #btnTema { background:transparent; border:1px solid var(--border); color:var(--text); border-radius:50%; width:38px; height:38px; cursor:pointer; font-size:1.1rem; transition:0.3s; }
+        #btnTema:hover { border-color:var(--gold); color:var(--gold); transform:rotate(20deg); }
+
+        /* ============ MODO CARDS (SÓ LOGADOS) ============ */
+        body.cards-ativo .bloco-principal {
+            margin-bottom: 20px;
+            background: var(--surface);
+            border-radius: 12px;
             border: 1px solid var(--border);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
-        #menuNavegacaoGeral .btn-modern {
-            transition: all 0.25s; position: relative;
+        body.cards-ativo .bloco-principal:hover {
+            box-shadow: 0 6px 20px rgba(0, 210, 255, 0.15);
+            transform: translateY(-2px);
         }
-        #menuNavegacaoGeral .btn-modern:hover { transform: translateY(-2px); }
+        body.cards-ativo .bloco-principal > .section-header {
+            margin-top: 0;
+            border-radius: 0;
+            border: none;
+            border-bottom: 2px solid var(--gold);
+            padding: 18px 20px;
+            cursor: default;
+            background: linear-gradient(90deg, rgba(26,54,93,0.6), rgba(22,33,62,0.6));
+        }
+        body.cards-ativo .bloco-principal > .section-header:hover {
+            background: linear-gradient(90deg, rgba(26,54,93,0.8), rgba(22,33,62,0.8));
+        }
+        body.cards-ativo .bloco-principal > .section-header .section-toggle-btn {
+            display: none;
+        }
+        body.cards-ativo .bloco-principal .bloco-corpo {
+            display: none;
+        }
+        body.cards-ativo .bloco-principal .bloco-resumo {
+            display: block;
+            padding: 25px 20px;
+            text-align: center;
+        }
+        body.cards-ativo .bloco-principal .bloco-resumo .bloco-info {
+            color: var(--text);
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+        body.cards-ativo .bloco-principal .bloco-resumo .bloco-btn {
+            display: inline-block;
+            padding: 10px 30px;
+            background: var(--neon);
+            color: var(--blue);
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+        body.cards-ativo .bloco-principal .bloco-resumo .bloco-btn:hover {
+            background: var(--gold);
+            color: var(--blue);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            transform: scale(1.05);
+        }
+        /* Quando o corpo está no popup */
+        body.cards-ativo .bloco-principal .bloco-corpo.em-popup {
+            display: block !important;
+        }
 
-        /* Botão tema */
-        #btnTema {
-            background: transparent; border: 1px solid var(--border);
-            color: var(--text); border-radius: 50%; width: 38px; height: 38px;
-            cursor: pointer; font-size: 1.1rem; transition: 0.3s;
+        /* Painel admin em modo card: só o bloco principal fica oculto até abrir */
+        body.cards-ativo #adminPanel {
+            display: none !important;
         }
-        #btnTema:hover { border-color: var(--gold); color: var(--gold); transform: rotate(20deg); }
+        body.cards-ativo .bloco-painel-admin {
+            display: block;
+        }
+        body:not(.cards-ativo) .bloco-painel-admin {
+            display: none;
+        }
 
-        /* Responsividade real */
+        /* Popup de bloco principal */
+        #popBloco .pop-content {
+            max-width: 1300px;
+            width: 95%;
+            height: 92vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            border: 3px solid var(--gold);
+            overflow: hidden;
+        }
+        #popBloco .pop-bloco-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: linear-gradient(90deg, var(--blue), var(--dark));
+            border-bottom: 2px solid var(--gold);
+            flex-shrink: 0;
+        }
+        #popBloco .pop-bloco-header h3 {
+            color: var(--gold);
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        #popBloco .pop-bloco-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        /* Quando o bloco está no popup, precisa ser visível */
+        #popBloco .bloco-corpo {
+            display: block !important;
+        }
+        #popBloco .bloco-principal {
+            margin-bottom: 0;
+            border: none;
+            background: transparent;
+        }
+
+        /* Resumos dos cards */
+        .bloco-resumo-vazio { display: none; }
+        body.cards-ativo .bloco-resumo-vazio { display: block; }
+
         @media (max-width: 1100px) {
             .admin-grid { grid-template-columns: 1fr 1fr; }
             .admin-section { min-height: auto; }
@@ -182,11 +254,11 @@
             h2 { font-size: 1.1rem; }
             #selAno, #selMes { width: auto !important; font-size: 0.75rem; }
             .card-bege h1 { font-size: 1.1rem; }
+            #popBloco .pop-content { height: 95vh; width: 98%; }
         }
-
         @media (min-width: 1200px) { table#tabela-main { min-width: 100%; } }
         @media print {
-            .no-print, #adminPanel, #userWelcomeBar, #secPlan, #secTesouraria, #secLinksPublicos, .chart-container, .pop-content, button, select, #headerTopo, #saveIndicator, .busca-container, #newsTicker, .cron-overlay, #btnTopo, .card-bege, .dashboard-cartao, .section-header { display: none !important; }
+            .no-print, #adminPanel, #userWelcomeBar, #secPlan, #secTesouraria, #secLinksPublicos, .chart-container, .pop-content, button, select, #headerTopo, #saveIndicator, .busca-container, #newsTicker, .cron-overlay, #btnTopo, .card-bege, .dashboard-cartao, .section-header, .bloco-resumo, .bloco-painel-admin { display: none !important; }
             #areaEscalaPrincipal { display: block !important; position: static !important; width: 100% !important; box-shadow: none !important; overflow: visible !important; }
             table#tabela-main { min-width: 100% !important; margin-top: 0; width: 100%; border: 1px solid #ccc !important; }
             body { background: white; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 1cm; }
@@ -207,7 +279,7 @@
 <div class="container">
     <div id="headerTopo" style="display:flex; justify-content: space-between; align-items:center;" class="no-print">
         <h2 style="color:var(--neon); margin:0;">IASD ESTRELA DALVA</h2>
-        <div style="display:flex; gap:8px; align-items:center;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <select id="selAno" onchange="mudarAno(this.value)" class="input-dark" style="width:100px;" title="Ano de trabalho"></select>
             <select id="selMes" onchange="renderTodo();" class="input-dark" style="width:140px; border-color:var(--neon);"></select>
             <button class="btn-modern" style="border-color:var(--gold); color:var(--gold);" onclick="window.print()">🖨️ IMPRIMIR</button>
@@ -222,12 +294,24 @@
     <div class="no-print" id="menuNavegacaoGeral" style="display:flex; gap:10px; margin-bottom:15px; justify-content:center; flex-wrap: wrap;">
         <button id="btnCron" class="btn-modern" style="border-color:var(--gold); color:var(--gold);" onclick="document.getElementById('modalCronograma').style.display='flex'">📝 ORDEM DO CULTO</button>
         <button id="btnRelatorioSabatina" class="btn-modern" style="border-color:var(--neon); color:var(--neon); display:none;" onclick="abrirRelatorioSabatina()">📈 RELATÓRIO ESCOLA SABATINA</button>
+        <button id="btnRelatorios" class="btn-modern" style="border-color:var(--green); color:var(--green); display:none;" onclick="abrirPopRelatorios()">📊 RELATÓRIOS</button>
         <button id="btnUnidades" class="btn-modern" style="border-color:var(--gold); color:var(--gold); display:none;" onclick="document.getElementById('popUnidades').style.display='flex'; renderUnidadesAdmin();">🏫 UNIDADES</button>
         <button id="btnMembros" class="btn-modern" style="border-color:var(--neon); color:var(--neon); display:none;" onclick="document.getElementById('popMembros').style.display='flex'; renderMembros();">👥 EQUIPE</button>
         <button id="btnLinks" class="btn-modern" style="display:none;" onclick="abrirPopLinks()">🔗 LINKS</button>
         <button id="btnEventos" class="btn-modern" style="border-color:var(--red); color:var(--red); display:none;" onclick="abrirPopEventos()">🔥 EVENTOS</button>
         <button id="btnTesourariaAdmin" class="btn-modern" style="border-color:var(--green); color:var(--green); display:none;" onclick="abrirTesourariaAdmin()">⚙️ DOCS</button>
         <button id="btnDados" class="btn-modern" style="border-color:var(--orange); color:var(--orange); display:none;" onclick="abrirPop()">📊 TERMÔMETRO</button>
+    </div>
+
+    <!-- CARD DO PAINEL ADMIN (visível só para logados em modo cards; conteúdo real fica em #adminPanel) -->
+    <div class="bloco-principal bloco-painel-admin" id="blocoPainelAdmin" data-bloco-id="adminPanel">
+        <div class="section-header">
+            <h3>⚙️ PAINEL ADMINISTRATIVO</h3>
+        </div>
+        <div class="bloco-resumo">
+            <div class="bloco-info" id="resumoPainelAdmin">Gerencie ministérios, anciãos, senhas e backups</div>
+            <button class="bloco-btn" onclick="abrirBlocoPopup('adminPanel', '⚙️ Painel Administrativo')">Abrir ⤢</button>
+        </div>
     </div>
 
     <div id="adminPanel" class="admin-box no-print">
@@ -237,7 +321,6 @@
                 Minimizar ➖
             </button>
         </div>
-
         <div id="conteudoAdmin">
             <div class="admin-grid">
                 <div class="admin-section">
@@ -248,12 +331,18 @@
                 <div class="admin-section">
                     <h4>2. ANCIÃO DO MÊS</h4>
                     <div id="gridMeses"></div>
+                    <hr style="border:0; border-top:1px solid var(--border); margin:15px 0;">
+                    <h4 style="color:var(--gold); margin:0 0 10px 0; padding:0; background:none; border:none;">LISTA DE ANCIÃOS</h4>
+                    <div id="listaAnciaosEdit"></div>
+                    <div style="display:flex; gap:5px; margin-top:10px;">
+                        <input id="novoAnciaoNome" class="input-dark" placeholder="Nome do ancião">
+                        <button class="btn-min" style="width:auto; padding:8px 14px; margin:0;" onclick="addAnciaoLista()">+ ADD</button>
+                    </div>
                 </div>
                 <div class="admin-section">
                     <h4>3. LOGINS & SENHAS</h4>
                     <small style="color:var(--gold)">AVISO NO TOPO:</small>
                     <input type="text" id="inputTicker" class="input-dark" placeholder="Texto rolante..." onchange="db.aviso_ticker=this.value; save(); renderAvisos();" style="margin-bottom:10px;">
-
                     <div style="border:1px solid var(--gold); padding:10px; border-radius:8px; margin-bottom:15px;">
                         <small style="color:var(--gold); font-weight:bold;">META ANUAL DE BATISMOS (<span id="lblMetaAno"></span>)</small>
                         <input type="number" id="metaBatismos" class="input-dark" onchange="setMetaAno(this.value); updateProgresso(); save();" style="margin-top:5px; font-size:1.1rem; text-align:center;">
@@ -274,6 +363,7 @@
                     <button class="btn-min" onclick="gerarBackupNuvem()" style="border-color:var(--gold); color:var(--gold)">💾 SALVAR NA NUVEM</button>
                     <button class="btn-min" onclick="exportarRelatorioPDF()" style="border-color:var(--green); color:var(--green)">📄 GERAR PDF MÊS</button>
                     <button class="btn-min" onclick="abrirPopBackups()" style="border-color:var(--neon); color:var(--neon)">📂 BUSCAR BACKUPS</button>
+                    <button class="btn-min" onclick="abrirPopRelatorioGeral()" style="border-color:var(--gold); color:var(--gold)">📑 RELATÓRIO GERAL</button>
                 </div>
             </div>
         </div>
@@ -297,27 +387,29 @@
         </div>
     </div>
 
-    <div id="secCartaoUnidade" class="no-print" style="display:none; margin-top: 10px; margin-bottom: 20px;">
-        <div class="section-header" id="headerToggleCartaoAdmin" style="margin-top: 0; margin-bottom: 10px; background: rgba(255, 215, 0, 0.1); border: 1px solid var(--gold);" onclick="toggleSection('wrapperBlocoCartaoCompleto', 'btnToggleCartao ES')">
-            <h3>🏫 MÓDULO DE LANÇAMENTO DA ESCOLA SABATINA</h3>
-            <button class="section-toggle-btn" id="btnToggleCartao ES" style="border-color: var(--gold); color: var(--gold); font-weight: 900;">-</button>
+    <!-- BLOCO: CARTÕES DA ESCOLA SABATINA -->
+    <div id="secCartaoUnidade" class="no-print bloco-principal" style="display:none; margin-top: 10px; margin-bottom: 20px;">
+        <div class="section-header" id="headerToggleCartaoAdmin" style="margin-top: 0; margin-bottom: 10px;" onclick="toggleSection('wrapperBlocoCartaoCompleto', 'btnToggleCartao ES')">
+            <h3>🏫 CARTÕES DA ESCOLA SABATINA</h3>
+            <button class="section-toggle-btn" id="btnToggleCartao ES" style="font-weight: 900;">-</button>
         </div>
-
-        <div id="wrapperBlocoCartaoCompleto">
+        <div class="bloco-resumo" style="display:none;">
+            <div class="bloco-info" id="resumoCartao">Lançamento de cartões da unidade</div>
+            <button class="bloco-btn" onclick="abrirBlocoPopup('secCartaoUnidade', '🏫 Cartões da Escola Sabatina')">Abrir ⤢</button>
+        </div>
+        <div id="wrapperBlocoCartaoCompleto" class="bloco-corpo">
             <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap:10px;">
                 <div style="text-align: left; display: flex; align-items: center; gap: 15px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <label style="color: var(--gold); font-weight: bold; font-size: 0.9rem;">🏫 UNIDADE:</label>
-                        <select id="selUnidadeCartao" class="input-dark" style="width: 180px; border-color: var(--gold); font-size: 0.9rem; font-weight: bold; background: #000; color: #fff;" onchange="initCartaoUnidade()"></select>
+                        <select id="selUnidadeCartao" class="input-dark" style="width: 180px; border-color: var(--gold); font-size: 0.9rem; font-weight: bold;" onchange="initCartaoUnidade()"></select>
                     </div>
-                    <span id="txtInfoUnidadeAtual" style="font-size: 1rem; color: #fff; display: none;"></span>
+                    <span id="txtInfoUnidadeAtual" style="font-size: 1rem; color: var(--text); display: none;"></span>
                 </div>
-
                 <div style="display:flex; align-items:center; gap:8px;">
                     <label style="color:var(--neon); font-weight:bold; font-size:0.9rem;">📅 VER OUTRO SÁBADO:</label>
                     <select id="selSabadoCartao" class="input-dark" style="width:160px; border-color:var(--gold); font-size:0.9rem;" onchange="initCartaoUnidade()"></select>
                 </div>
-
                 <button id="btnSairProfessor" class="btn-modern" style="border-color:red; color:red; display:none;" onclick="sair()">🚪 SAIR DO SISTEMA</button>
             </div>
 
@@ -333,30 +425,25 @@
                     <thead>
                         <tr>
                             <th style="width:250px">ALUNOS DA UNIDADE</th>
-                            <th>PRESENTE</th><th>1. TEM LIÇÃO DA ESCOLA SABATINA?</th><th>2. ESTUDOU TODOS DIAS?</th><th>3. DEU ESTUDOS BÍBLICOS?</th><th>5. OROU POR ALGUM ESTUDANTE?</th><th>6. DISTRIBUIU LITERATURA?</th><th>7. RECEBEU VISITA DE ALGUÉM?</th><th>8. FEZ AÇÃO SOLIDÁRIA?</th>
+                            <th>PRESENTE</th><th>1. TEM LIÇÃO?</th><th>2. ESTUDOU TODOS DIAS?</th><th>3. DEU ESTUDOS?</th><th>5. OROU POR ALGUM?</th><th>6. DISTRIBUIU LIT.?</th><th>7. RECEBEU VISITA?</th><th>8. FEZ AÇÃO SOL.?</th>
                         </tr>
                     </thead>
                     <tbody id="corpoAlunos"></tbody>
                 </table>
-
                 <h3 style="margin: 25px 0 10px 0; border-bottom: 2px solid #795548; font-size: 1rem; color: #5d4037;">👥 VISITANTES DO SÁBADO</h3>
                 <table>
                     <thead>
-                        <tr>
-                            <th style="width:60%;">NOME DO VISITANTE</th>
-                            <th style="width:40%;">TELEFONE / CONTATO</th>
-                        </tr>
+                        <tr><th style="width:60%;">NOME DO VISITANTE</th><th style="width:40%;">TELEFONE / CONTATO</th></tr>
                     </thead>
                     <tbody id="corpoVisitantes"></tbody>
                 </table>
-
                 <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:20px;">
                     <div class="crm-oficial">
                         <h3 style="margin:0 0 10px 0; border-bottom: 2px solid #795548; font-size: 0.9rem; text-align: center;">REGISTRO DE ATIVIDADES (CRM)</h3>
                         <div class="crm-item"><span>1. Possuem a lição?</span><b id="v1">0</b></div>
                         <div class="crm-item"><span>2. Estudaram diariamente?</span><b id="v2">0</b></div>
                         <div class="crm-item"><span>3. Deram estudos bíblicos?</span><b id="v3">0</b></div>
-                        <div class="crm-item" style="background: rgba(255,255,255,0.3);"><span>4. Batismos (Informar abaixo)</span><b id="v4">0</b></div>
+                        <div class="crm-item" style="background: rgba(255,255,255,0.3);"><span>4. Batismos</span><b id="v4">0</b></div>
                         <div class="crm-item"><span>5. Oraram por um estudante?</span><b id="v5">0</b></div>
                         <div class="crm-item"><span>6. Distribuíram literatura?</span><b id="v6">0</b></div>
                         <div class="crm-item"><span>7. Receberam visita?</span><b id="v7">0</b></div>
@@ -372,7 +459,6 @@
                             <h4 style="margin:0 0 8px 0; text-align: center; font-size: 0.75rem;">DUPLAS (Nomes | Dando Estudo? | Qtd)</h4>
                             <div id="listaDuplas"></div>
                         </div>
-
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
                             <div class="area-missao" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; margin-top:0;">
                                 <label style="font-weight: bold; font-size: 0.75rem; color: #4e342e;">4. BATISMOS:</label>
@@ -398,12 +484,17 @@
             <input type="text" id="buscaRapida" class="input-dark" placeholder="🔍 Buscar nome na escala..." style="width:100%; max-width:450px; border-color:var(--neon); height:40px; font-size:1rem;" oninput="renderTodo()">
         </div>
 
-        <div class="section-header no-print" onclick="toggleSection('wrapperEscala', 'btnToggleEscala')">
-            <h3>📅 QUADRO DE ESCALAS PRINCIPAL</h3>
-            <button class="section-toggle-btn" id="btnToggleEscala">-</button>
-        </div>
-        <div id="wrapperEscala">
-            <div id="areaEscalaPrincipal">
+        <!-- BLOCO: QUADRO DE ESCALAS -->
+        <div id="wrapperEscala" class="bloco-principal">
+            <div class="section-header no-print" onclick="toggleSection('areaEscalaPrincipal', 'btnToggleEscala')">
+                <h3>📅 QUADRO DE ESCALAS PRINCIPAL</h3>
+                <button class="section-toggle-btn" id="btnToggleEscala">-</button>
+            </div>
+            <div class="bloco-resumo" style="display:none;">
+                <div class="bloco-info" id="resumoEscala">Escala do mês</div>
+                <button class="bloco-btn" onclick="abrirBlocoPopup('wrapperEscala', '📅 Quadro de Escalas Principal')">Abrir ⤢</button>
+            </div>
+            <div id="areaEscalaPrincipal" class="bloco-corpo">
                 <table id="tabela-main">
                     <thead>
                         <tr><th colspan="9" style="background:var(--blue); color:white; font-size:1.6rem; padding:15px; text-align:left;" id="headerTitulo">ESCALA</th></tr>
@@ -415,52 +506,76 @@
             </div>
         </div>
 
-        <div class="section-header no-print" onclick="toggleSection('secPlan', 'btnTogglePlan')">
-            <h3 id="tituloPlanAnual">🗓️ PLANEJAMENTO ANUAL</h3>
-            <button class="section-toggle-btn" id="btnTogglePlan">-</button>
-        </div>
-        <div id="secPlan" style="background: rgba(255,255,255,0.02); padding: 20px; border-radius: 0 0 15px 15px; border: 1px solid var(--border); border-top:none;" class="no-print">
-            <table style="width:100%; border-collapse: collapse; color:var(--text);"><tbody id="corpoPlan"></tbody></table>
-        </div>
-
-        <div class="section-header no-print" id="headerTesouraria" onclick="toggleSection('secTesouraria', 'btnToggleDocs')">
-            <h3>💰 DOCUMENTOS COLETIVOS</h3>
-            <button class="section-toggle-btn" id="btnToggleDocs">-</button>
-        </div>
-        <div id="secTesouraria" style="border:1px solid var(--green); border-top:none; padding:15px; border-radius: 0 0 12px 12px;" class="no-print">
-            <h4 style="color:var(--green); margin-top:0;">ARQUIVOS DE <span id="mesTesouraria"></span></h4>
-            <div id="gridArquivosPublicos" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:15px;"></div>
+        <!-- BLOCO: PLANEJAMENTO ANUAL -->
+        <div id="secPlan" class="bloco-principal no-print">
+            <div class="section-header" onclick="toggleSection('corpoPlan', 'btnTogglePlan')">
+                <h3 id="tituloPlanAnual">🗓️ PLANEJAMENTO ANUAL</h3>
+                <button class="section-toggle-btn" id="btnTogglePlan">-</button>
+            </div>
+            <div class="bloco-resumo" style="display:none;">
+                <div class="bloco-info" id="resumoPlan">Planejamento do ano</div>
+                <button class="bloco-btn" onclick="abrirBlocoPopup('secPlan', '🗓️ Planejamento Anual')">Abrir ⤢</button>
+            </div>
+            <div class="bloco-corpo" style="background: rgba(255,255,255,0.02); padding: 20px; border-top:none;">
+                <table style="width:100%; border-collapse: collapse; color:var(--text);"><tbody id="corpoPlan"></tbody></table>
+            </div>
         </div>
 
-        <div class="section-header no-print" id="headerGraficosGerais" onclick="toggleSection('wrapperGraficoGeral', 'btnToggleGrafGeral')">
-            <h3>📊 TERMÔMETRO E GRÁFICOS DO SISTEMA</h3>
-            <button class="section-toggle-btn" id="btnToggleGrafGeral">-</button>
-        </div>
-        <div id="wrapperGraficoGeral" class="chart-container no-print" style="height: 350px; background: rgba(255,255,255,0.05); padding: 20px; border-radius:0 0 12px 12px; border: 1px solid var(--orange); border-top:none;">
-            <div style="height: 280px;"><canvas id="missionaryChart"></canvas></div>
+        <!-- BLOCO: DOCUMENTOS COLETIVOS -->
+        <div id="secTesouraria" class="bloco-principal no-print">
+            <div class="section-header" id="headerTesouraria" onclick="toggleSection('gridArquivosPublicos', 'btnToggleDocs')">
+                <h3>💰 DOCUMENTOS COLETIVOS</h3>
+                <button class="section-toggle-btn" id="btnToggleDocs">-</button>
+            </div>
+            <div class="bloco-resumo" style="display:none;">
+                <div class="bloco-info" id="resumoDocs">Documentos do mês</div>
+                <button class="bloco-btn" onclick="abrirBlocoPopup('secTesouraria', '💰 Documentos Coletivos')">Abrir ⤢</button>
+            </div>
+            <div class="bloco-corpo" style="border-top:none; padding:15px;">
+                <h4 style="color:var(--green); margin-top:0;">ARQUIVOS DE <span id="mesTesouraria"></span></h4>
+                <div id="gridArquivosPublicos" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:15px;"></div>
+            </div>
         </div>
 
-        <div class="section-header no-print" id="gridLinksPublicosWrapper" onclick="toggleSection('secLinksPublicos', 'btnToggleLinks')">
-            <h3>🔗 LINKS ÚTEIS E MATERIAIS</h3>
-            <button class="section-toggle-btn" id="btnToggleLinks">-</button>
+        <!-- BLOCO: TERMÔMETRO -->
+        <div id="wrapperGraficoGeral" class="bloco-principal chart-container no-print">
+            <div class="section-header" id="headerGraficosGerais" onclick="toggleSection('wrapperGraficoGeralBody', 'btnToggleGrafGeral')">
+                <h3>📊 TERMÔMETRO E GRÁFICOS DO SISTEMA</h3>
+                <button class="section-toggle-btn" id="btnToggleGrafGeral">-</button>
+            </div>
+            <div class="bloco-resumo" style="display:none;">
+                <div class="bloco-info" id="resumoTermometro">Gráficos do termômetro missionário</div>
+                <button class="bloco-btn" onclick="abrirBlocoPopup('wrapperGraficoGeral', '📊 Termômetro e Gráficos')">Abrir ⤢</button>
+            </div>
+            <div id="wrapperGraficoGeralBody" class="bloco-corpo" style="height: 350px; padding: 20px;">
+                <div style="height: 280px;"><canvas id="missionaryChart"></canvas></div>
+            </div>
         </div>
-        <div id="secLinksPublicos" style="margin-bottom: 50px; background: rgba(255,255,255,0.01); padding: 20px; border: 1px solid var(--border); border-top:none; border-radius: 0 0 12px 12px;" class="no-print">
-            <div id="gridLinksPublicos" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap:15px;"></div>
+
+        <!-- BLOCO: LINKS ÚTEIS -->
+        <div id="secLinksPublicos" class="bloco-principal no-print" style="margin-bottom: 50px;">
+            <div class="section-header" id="gridLinksPublicosWrapper" onclick="toggleSection('gridLinksPublicos', 'btnToggleLinks')">
+                <h3>🔗 LINKS ÚTEIS E MATERIAIS</h3>
+                <button class="section-toggle-btn" id="btnToggleLinks">-</button>
+            </div>
+            <div class="bloco-resumo" style="display:none;">
+                <div class="bloco-info" id="resumoLinks">Links e materiais úteis</div>
+                <button class="bloco-btn" onclick="abrirBlocoPopup('secLinksPublicos', '🔗 Links Úteis e Materiais')">Abrir ⤢</button>
+            </div>
+            <div class="bloco-corpo" style="padding: 20px;">
+                <div id="gridLinksPublicos" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap:15px;"></div>
+            </div>
         </div>
     </div>
 </div>
 
+<!-- POPUPS -->
 <div id="popRelatorioSabatina" class="overlay" onclick="this.style.display='none'">
     <div class="pop-content" style="max-width:850px;" onclick="event.stopPropagation()">
         <h2 style="color:var(--neon); text-align:center; margin-top:0;">📈 RELATÓRIO GLOBAL DA ESCOLA SABATINA</h2>
-        <p style="color:#cbd5e1; font-size:0.85rem; text-align:center;">Resultados agregados de todas as Unidades de Ação por Sábado.</p>
         <div style="max-height: 450px; overflow-y: auto;">
             <table class="tabla-secre">
-                <thead>
-                    <tr>
-                        <th>SÁBADO</th><th>MEMBROS ATIVOS</th><th>PRESENTES</th><th>% PRESENÇA</th><th>VISITAS RECOLHIDAS (P7)</th><th>OFERTAS DO DIA</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>SÁBADO</th><th>MEMBROS ATIVOS</th><th>PRESENTES</th><th>% PRESENÇA</th><th>VISITAS RECOLHIDAS (P7)</th><th>OFERTAS DO DIA</th></tr></thead>
                 <tbody id="corpoRelatorioSecretaria"></tbody>
             </table>
         </div>
@@ -477,9 +592,18 @@
 <div id="popOverlay" class="overlay" onclick="fecharPop()"><div class="pop-content" onclick="event.stopPropagation()"><h3 style="color:var(--orange);text-align:center;">DADOS MISSIONÁRIOS</h3><div id="camposMissionarios"></div><button onclick="fecharPop()" class="btn-fechar">FECHAR</button></div></div>
 
 <div id="popViewImg" class="overlay" onclick="this.style.display='none'">
-    <div class="pop-content" style="max-width:95%; width:900px; height:85vh; display:flex; flex-direction:column; padding:15px; background:var(--bg); border:3px solid var(--orange);" onclick="event.stopPropagation()">
-        <div id="viewContainer" style="background:#000; border-radius:6px; flex:1;"></div>
-        <button onclick="document.getElementById('popViewImg').style.display='none'" class="btn-fechar" style="margin-top:10px; padding:12px;">FECHAR ARQUIVO</button>
+    <div class="pop-content" style="max-width:95%; width:1000px; height:90vh; display:flex; flex-direction:column; padding:15px; background:var(--bg); border:3px solid var(--orange);" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <span id="viewArqNome" style="color:var(--gold); font-weight:bold; font-size:0.9rem;"></span>
+            <div style="display:flex; gap:6px;">
+                <button class="btn-modern" onclick="zoomArquivo(-1)" style="padding:4px 10px;">➖</button>
+                <button class="btn-modern" onclick="zoomArquivo(1)" style="padding:4px 10px;">➕</button>
+                <button class="btn-modern" onclick="rotacionarArquivo()" style="padding:4px 10px;">🔄</button>
+                <button class="btn-modern" onclick="baixarArquivoAtual()" style="padding:4px 10px; border-color:var(--green); color:var(--green);">⬇️ BAIXAR</button>
+            </div>
+        </div>
+        <div id="viewContainer" style="flex:1; overflow:auto;"></div>
+        <button onclick="fecharVisualizador()" class="btn-fechar" style="margin-top:10px; padding:12px;">FECHAR ARQUIVO</button>
     </div>
 </div>
 
@@ -504,12 +628,65 @@
 <div id="popAlertaTrimestre" class="overlay" style="z-index: 99999;">
     <div class="pop-content" style="border-color: var(--red); max-width: 500px; text-align: center;">
         <h2 style="color: var(--red); margin-top: 0;">⚠️ ALERTA DE NOVO TRIMESTRE</h2>
-        <p style="font-size: 0.95rem; line-height: 1.5; color: #fff;">O sistema detectou uma mudança de trimestre. Para evitar sobrecarregar o banco de dados, o histórico de cartões de chamada antigos precisa ser limpo.</p>
-        <p style="font-weight: bold; color: var(--gold);">FAÇA O DOWNLOAD DOS ARQUIVOS EM PDF/JPG AGORA ANTES DE PROSSEGUIR!</p>
+        <p style="font-size: 0.95rem; line-height: 1.5; color: #fff;">O sistema detectou uma mudança de trimestre.</p>
         <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 20px;">
             <button class="btn-modern" style="border-color: var(--green); color: var(--green); padding: 12px;" onclick="baixarRelatorioCartoesTrimestre()">📄 EXPORTAR TODOS OS CARTÕES (PDF)</button>
-            <button class="btn-modern" style="border-color: var(--red); color: white; background: var(--red); padding: 10px; margin-top: 15px; font-weight: bold;" onclick="confirmarLimpezaTrimestre()">REMOVER DADOS ANTIGOS E INICIAR NOVO TRIMESTRE</button>
+            <button class="btn-modern" style="border-color: var(--red); color: white; background: var(--red); padding: 10px; margin-top: 15px; font-weight: bold;" onclick="confirmarLimpezaTrimestre()">REMOVER DADOS ANTIGOS</button>
         </div>
+    </div>
+</div>
+
+<div id="popRelatorios" class="overlay" onclick="this.style.display='none'">
+    <div class="pop-content" style="max-width:1000px;" onclick="event.stopPropagation()">
+        <h2 style="color:var(--green); text-align:center; margin-top:0;">📊 RELATÓRIOS POR DEPARTAMENTO</h2>
+        <div class="no-print" style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px; margin-bottom:15px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <div><label style="color:var(--neon); font-size:0.8rem; font-weight:bold;">PERÍODO</label>
+                <select id="relPeriodo" class="input-dark" onchange="renderRelatorio()"><option value="mes">Mês atual</option><option value="trimestre">Trimestre atual</option><option value="ano">Ano inteiro</option></select>
+            </div>
+            <div><label style="color:var(--neon); font-size:0.8rem; font-weight:bold;">MÊS</label>
+                <select id="relMes" class="input-dark" onchange="renderRelatorio()"></select>
+            </div>
+            <div><label style="color:var(--neon); font-size:0.8rem; font-weight:bold;">DEPARTAMENTO</label>
+                <select id="relDepto" class="input-dark" onchange="renderRelatorio()"></select>
+            </div>
+        </div>
+        <div id="relConteudo" style="background:#fff; color:#000; padding:25px; border-radius:10px; max-height:60vh; overflow-y:auto;"></div>
+        <div class="no-print" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px;">
+            <button class="btn-modern" style="background:var(--green); color:#fff; border:none; padding:12px;" onclick="exportarRelatorioDeptoPDF()">📄 EXPORTAR PDF</button>
+            <button class="btn-modern" style="background:var(--orange); color:#fff; border:none; padding:12px;" onclick="salvarRelatorioNuvem()">💾 SALVAR NA NUVEM</button>
+        </div>
+        <button onclick="document.getElementById('popRelatorios').style.display='none'" class="btn-fechar">FECHAR</button>
+    </div>
+</div>
+
+<div id="popRelatorioGeral" class="overlay" onclick="this.style.display='none'">
+    <div class="pop-content" style="max-width:1100px;" onclick="event.stopPropagation()">
+        <h2 style="color:var(--gold); text-align:center; margin-top:0;">📑 RELATÓRIO GERAL CONSOLIDADO</h2>
+        <div class="no-print" style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px; margin-bottom:15px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div><label style="color:var(--neon); font-size:0.8rem; font-weight:bold;">PERÍODO</label>
+                <select id="relgPeriodo" class="input-dark" onchange="renderRelatorioGeral()"><option value="mes">Mês atual</option><option value="trimestre">Trimestre atual</option><option value="ano">Ano inteiro</option></select>
+            </div>
+            <div><label style="color:var(--neon); font-size:0.8rem; font-weight:bold;">MÊS</label>
+                <select id="relgMes" class="input-dark" onchange="renderRelatorioGeral()"></select>
+            </div>
+        </div>
+        <div id="relgConteudo" style="background:#fff; color:#000; padding:25px; border-radius:10px; max-height:60vh; overflow-y:auto;"></div>
+        <div class="no-print" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px;">
+            <button class="btn-modern" style="background:var(--gold); color:#000; border:none; padding:12px; font-weight:900;" onclick="exportarRelatorioGeralPDF()">📄 EXPORTAR PDF</button>
+            <button class="btn-modern" style="background:var(--orange); color:#fff; border:none; padding:12px;" onclick="salvarRelatorioGeralNuvem()">💾 SALVAR NA NUVEM</button>
+        </div>
+        <button onclick="document.getElementById('popRelatorioGeral').style.display='none'" class="btn-fechar">FECHAR</button>
+    </div>
+</div>
+
+<!-- POPUP DE BLOCO PRINCIPAL -->
+<div id="popBloco" class="overlay" onclick="fecharBlocoPopup()">
+    <div class="pop-content" onclick="event.stopPropagation()">
+        <div class="pop-bloco-header">
+            <h3 id="popBlocoTitulo">BLOCO</h3>
+            <button onclick="fecharBlocoPopup()" style="background:red; color:white; border:none; border-radius:50%; width:36px; height:36px; cursor:pointer; font-weight:bold; font-size:1.1rem;">✕</button>
+        </div>
+        <div id="popBlocoBody" class="pop-bloco-body"></div>
     </div>
 </div>
 
@@ -518,26 +695,28 @@
     firebase.initializeApp(firebaseConfig);
     const dbCloud = firebase.firestore();
 
-    const MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
-    const MINS = { admin: "Administrador", ger: "Gerência", pastor: "Pastor", diaconato: "Diaconato", musica: "Música", sonoplastia: "Sonoplastia", mulher: "M. Mulher", sabatina: "Escola Sabatina", pessoal: "M. Pessoal", mordomia: "Mordomia", saude: "Saúde", homens: "M. Homens", familia: "M. Família", adolescentes: "Adolescentes", aventureiros: "Aventureiros", desbravadores: "Desbravadores", jovem: "M. Jovem" };
-    const LISTA_ANCIAOS = ["Wesley", "Jesuino", "Ester", "Marcilio", "Albert", "Manoel"];
+    const MESES = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
+    const MINS = { admin:"Administrador", ger:"Gerência", pastor:"Pastor", diaconato:"Diaconato", musica:"Música", sonoplastia:"Sonoplastia", mulher:"M. Mulher", sabatina:"Escola Sabatina", pessoal:"M. Pessoal", mordomia:"Mordomia", saude:"Saúde", homens:"M. Homens", familia:"M. Família", adolescentes:"Adolescentes", aventureiros:"Aventureiros", desbravadores:"Desbravadores", jovem:"M. Jovem" };
+    const LISTA_ANCIAOS_PADRAO = ["Wesley","Jesuino","Ester","Marcilio","Albert","Manoel"];
     let db = {}; let curUser = localStorage.getItem('iasd_curUser') || 'visitante'; let missionChart;
     let g1, g2; const TOTAL_ALUNOS = 20; const TOTAL_VISITANTES = 5;
 
-    /* ============================================================
-       MULTI-ANO: ANO ATIVO
-       ============================================================ */
+    function getListaAnciaos() {
+        if (!db.lista_anciaos || !Array.isArray(db.lista_anciaos) || db.lista_anciaos.length === 0) return LISTA_ANCIAOS_PADRAO;
+        return db.lista_anciaos;
+    }
+
     const ANOS_DISPONIVEIS = [2026, 2027, 2028, 2029, 2030];
     let ANO_ATIVO = parseInt(localStorage.getItem('iasd_anoAtivo') || '2026');
 
     function mudarAno(ano) {
-    ANO_ATIVO = parseInt(ano);
-    localStorage.setItem('iasd_anoAtivo', ANO_ATIVO);
-    repopularSabados();
-    renderTodo();
-    updateProgresso();
-    document.getElementById('tituloPlanAnual').innerText = `🗓️ PLANEJAMENTO ANUAL ${ANO_ATIVO}`;
-}
+        ANO_ATIVO = parseInt(ano);
+        localStorage.setItem('iasd_anoAtivo', ANO_ATIVO);
+        repopularSabados();
+        renderTodo();
+        updateProgresso();
+        document.getElementById('tituloPlanAnual').innerText = `🗓️ PLANEJAMENTO ANUAL ${ANO_ATIVO}`;
+    }
 
     function repopularSabados() {
         const sel = document.getElementById('selSabadoCartao');
@@ -567,7 +746,6 @@
         });
     }
 
-    /* Tema claro/escuro */
     function toggleTema() {
         document.body.classList.toggle('light-theme');
         const isLight = document.body.classList.contains('light-theme');
@@ -587,12 +765,13 @@
     function toggleSection(sectionId, buttonId) {
         const target = document.getElementById(sectionId);
         const btn = document.getElementById(buttonId);
+        if (!target) return;
         if(target.style.display === 'none') {
             target.style.display = 'block';
-            btn.innerText = '-';
+            if (btn) btn.innerText = '-';
         } else {
             target.style.display = 'none';
-            btn.innerText = '+';
+            if (btn) btn.innerText = '+';
         }
     }
 
@@ -602,75 +781,40 @@
         else { btn.style.display = "none"; }
     };
 
-    /* ============================================================
-       MIGRAÇÃO DE DADOS (multi-ano). Garante compatibilidade total.
-       Roda uma vez ao carregar. Não apaga nada — apenas reorganiza.
-       ============================================================ */
     function migrarDadosParaMultiAno() {
-    const ANO_BASE = 2026;
-    let mudou = false;
-    const temChaveNumerica = (obj) => obj && typeof obj === 'object' && Object.keys(obj).some(k => !isNaN(k));
+        const ANO_BASE = 2026;
+        let mudou = false;
+        const temChaveNumerica = (obj) => obj && typeof obj === 'object' && Object.keys(obj).some(k => !isNaN(k));
 
-    // 1. anciões
-    if (!db.anciaos || typeof db.anciaos !== 'object') {
-        db.anciaos = { [ANO_BASE]: {} }; mudou = true;
-    } else if (temChaveNumerica(db.anciaos)) {
-        db.anciaos = { [ANO_BASE]: db.anciaos }; mudou = true;
+        if (!db.anciaos || typeof db.anciaos !== 'object') { db.anciaos = { [ANO_BASE]: {} }; mudou = true; }
+        else if (temChaveNumerica(db.anciaos)) { db.anciaos = { [ANO_BASE]: db.anciaos }; mudou = true; }
+
+        if (!db.mis_v3 || typeof db.mis_v3 !== 'object') { db.mis_v3 = { [ANO_BASE]: {} }; mudou = true; }
+        else if (temChaveNumerica(db.mis_v3)) { db.mis_v3 = { [ANO_BASE]: db.mis_v3 }; mudou = true; }
+
+        if (typeof db.meta_anual !== 'object' || db.meta_anual === null) { db.meta_anual = { [ANO_BASE]: parseInt(db.meta_anual) || 15 }; mudou = true; }
+
+        if (!db.docs || typeof db.docs !== 'object') { db.docs = {}; mudou = true; }
+        else if (temChaveNumerica(db.docs)) { db.docs = { [ANO_BASE]: db.docs }; mudou = true; }
+
+        if (typeof db.trimestre_atual === 'string') {
+            const anoRef = parseInt((db.trimestre_atual.split('-')[1]) || ANO_BASE);
+            db.trimestre_atual = { [anoRef]: db.trimestre_atual }; mudou = true;
+        } else if (!db.trimestre_atual || typeof db.trimestre_atual !== 'object') { db.trimestre_atual = {}; mudou = true; }
+
+        if (!db.plan_anual || typeof db.plan_anual !== 'object') { db.plan_anual = {}; mudou = true; }
+        else if (temChaveNumerica(db.plan_anual)) { db.plan_anual = { [ANO_BASE]: db.plan_anual }; mudou = true; }
+
+        return mudou;
     }
 
-    // 2. mis_v3
-    if (!db.mis_v3 || typeof db.mis_v3 !== 'object') {
-        db.mis_v3 = { [ANO_BASE]: {} }; mudou = true;
-    } else if (temChaveNumerica(db.mis_v3)) {
-        db.mis_v3 = { [ANO_BASE]: db.mis_v3 }; mudou = true;
-    }
-
-    // 3. meta_anual
-    if (typeof db.meta_anual !== 'object' || db.meta_anual === null) {
-        db.meta_anual = { [ANO_BASE]: parseInt(db.meta_anual) || 15 }; mudou = true;
-    }
-
-    // 4. docs
-    if (!db.docs || typeof db.docs !== 'object') {
-        db.docs = {}; mudou = true;
-    } else if (temChaveNumerica(db.docs)) {
-        db.docs = { [ANO_BASE]: db.docs }; mudou = true;
-    }
-
-    // 5. trimestre_atual
-    if (typeof db.trimestre_atual === 'string') {
-        const anoRef = parseInt((db.trimestre_atual.split('-')[1]) || ANO_BASE);
-        db.trimestre_atual = { [anoRef]: db.trimestre_atual }; mudou = true;
-    } else if (!db.trimestre_atual || typeof db.trimestre_atual !== 'object') {
-        db.trimestre_atual = {}; mudou = true;
-    }
-
-    // 6. plan_anual
-    if (!db.plan_anual || typeof db.plan_anual !== 'object') {
-        db.plan_anual = {}; mudou = true;
-    } else if (temChaveNumerica(db.plan_anual)) {
-        db.plan_anual = { [ANO_BASE]: db.plan_anual }; mudou = true;
-    }
-
-    if (mudou) {
-        console.log('[Migração] Dados reorganizados para multi-ano. Salvando...');
-        // ATENÇÃO: NÃO chama save() aqui. O save será feito pelo caller.
-        return true;
-    }
-    return false;
-}
-
-    /* Acesso seguro por ano */
     function getAnciaoAno(ano, mesIdx) { return db.anciaos?.[ano]?.[mesIdx] || ''; }
     function setAnciaoAno(ano, mesIdx, val) {
         if(!db.anciaos) db.anciaos = {};
         if(!db.anciaos[ano]) db.anciaos[ano] = {};
         db.anciaos[ano][mesIdx] = val;
     }
-    function getMisAno(ano, mesIdx) {
-        if(!db.mis_v3?.[ano]?.[mesIdx]) return [0,0,0,0,0,0];
-        return db.mis_v3[ano][mesIdx];
-    }
+    function getMisAno(ano, mesIdx) { return db.mis_v3?.[ano]?.[mesIdx] || [0,0,0,0,0,0]; }
     function ensureMisAno(ano, mesIdx) {
         if(!db.mis_v3) db.mis_v3 = {};
         if(!db.mis_v3[ano]) db.mis_v3[ano] = {};
@@ -683,59 +827,51 @@
         db.meta_anual[ANO_ATIVO] = parseInt(val) || 0;
     }
 
-    let MIGRACAO_RODANDO = false;   // trava anti-loop
-let MIGRACAO_FEITA = false;     // roda só uma vez por sessão
+    let MIGRACAO_RODANDO = false;
+    let MIGRACAO_FEITA = false;
 
-dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
-    if (MIGRACAO_RODANDO) {
-        console.log('[onSnapshot] Ignorado durante migração.');
-        return;
-    }
-
-    if (doc.exists) {
-        db = doc.data();
-        if (!db.unidades_acao) db.unidades_acao = {};
-        if (!db.lista_alunos_fixos) db.lista_alunos_fixos = {};
-        if (!db.historico_cartoes) db.historico_cartoes = {};
-
-        // Migração roda UMA vez por sessão, fora do ciclo de save
-        if (!MIGRACAO_FEITA) {
-            MIGRACAO_RODANDO = true;
-            const precisouMigrar = migrarDadosParaMultiAno();
-            MIGRACAO_FEITA = true;
-            MIGRACAO_RODANDO = false;
-            if (precisouMigrar) {
-                // Salva FORA do onSnapshot para não criar loop
-                setTimeout(() => {
-                    dbCloud.collection('dados').doc('estrela_v102').set(db)
-                        .then(() => console.log('[Migração] Salva com sucesso.'))
-                        .catch(e => console.error('[Migração] Erro ao salvar:', e));
-                }, 500);
+    dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
+        if (MIGRACAO_RODANDO) return;
+        if(doc.exists) {
+            db = doc.data();
+            if(!db.unidades_acao) db.unidades_acao = {};
+            if(!db.lista_alunos_fixos) db.lista_alunos_fixos = {};
+            if(!db.historico_cartoes) db.historico_cartoes = {};
+            if (!MIGRACAO_FEITA) {
+                MIGRACAO_RODANDO = true;
+                const precisouMigrar = migrarDadosParaMultiAno();
+                MIGRACAO_FEITA = true;
+                MIGRACAO_RODANDO = false;
+                if (precisouMigrar) {
+                    setTimeout(() => {
+                        dbCloud.collection('dados').doc('estrela_v102').set(db).catch(e => console.error('[Migração]', e));
+                    }, 800);
+                }
             }
+            if(!db.trimestre_atual[ANO_ATIVO]) db.trimestre_atual[ANO_ATIVO] = obterTrimestreAtual();
+            verificarViradaTrimestre();
+            popularSeletorAno();
+            repopularSabados();
+            popularSelectsRelatorios();
+            renderTodo();
+            updateProgresso();
+            renderAvisos();
+            if(db.cronograma) carregarCronograma(db.cronograma);
+            initCartaoUnidade();
+            atualizarModoCards();
         }
-
-        if (!db.trimestre_atual[ANO_ATIVO]) db.trimestre_atual[ANO_ATIVO] = obterTrimestreAtual();
-
-        verificarViradaTrimestre();
-        popularSeletorAno();
-        repopularSabados();
-        renderTodo();
-        updateProgresso();
-        renderAvisos();
-        if (db.cronograma) carregarCronograma(db.cronograma);
-        initCartaoUnidade();
-    }
-    else {
-        db = {
-            senhas:{admin:'123456'}, anciaos:{2026:{}}, apoio_anciao:{},
-            eventos_especiais:{}, docs:{}, escalas:{}, mis_v3:{2026:{}},
-            regras_manuais:{}, plan_anual:{}, links_externos:[],
-            meta_anual:{2026:15}, unidades_acao:{}, lista_alunos_fixos:{},
-            historico_cartoes:{}, trimestre_atual:{2026: obterTrimestreAtual()}
-        };
-        save();
-    }
-});
+        else {
+            db = {
+                senhas:{admin:'123456'}, anciaos:{2026:{}}, apoio_anciao:{},
+                eventos_especiais:{}, docs:{}, escalas:{}, mis_v3:{2026:{}},
+                regras_manuais:{}, plan_anual:{}, links_externos:[],
+                meta_anual:{2026:15}, unidades_acao:{}, lista_alunos_fixos:{},
+                historico_cartoes:{}, trimestre_atual:{2026: obterTrimestreAtual()},
+                lista_anciaos: [...LISTA_ANCIAOS_PADRAO]
+            };
+            save();
+        }
+    });
 
     function showStatus(txt, classe) { const el = document.getElementById('saveIndicator'); el.innerText = txt; el.className = classe; el.style.display = "block"; if(classe === 'saved') setTimeout(() => { el.style.display = "none"; }, 2000); }
     function save() { showStatus("Salvando...", "saving"); dbCloud.collection('dados').doc('estrela_v102').set(db).then(() => { showStatus("✅ Alterações Salvas", "saved"); }).catch(e => alert("Erro ao salvar: " + e.message)); }
@@ -753,40 +889,170 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
         let d = new Date(ano, 0, 1);
         while (d.getDay() !== 6) { d.setDate(d.getDate() + 1); }
         while (d.getFullYear() === ano) {
-            sabados.push(`${d.getDate()}_${d.getMonth() + 1}_${d.getFullYear()}`);
+            sabados.push(`${d.getDate()}_${d.getMonth()+1}_${d.getFullYear()}`);
             d.setDate(d.getDate() + 7);
         }
         return sabados;
     }
     function listarSabados2026() { return listarSabadosDoAno(ANO_ATIVO); }
     function popularListaSabadosSeletor() { repopularSabados(); }
-
     function verificarViradaTrimestre() {
-    const tAtual = obterTrimestreAtual();
-    if (!db.trimestre_atual[ANO_ATIVO]) {
-        db.trimestre_atual[ANO_ATIVO] = tAtual;
-        // não salva aqui — deixa o próximo save natural cuidar
+        const tAtual = obterTrimestreAtual();
+        if (!db.trimestre_atual[ANO_ATIVO]) db.trimestre_atual[ANO_ATIVO] = tAtual;
     }
-}
-
     function confirmarLimpezaTrimestre() {
-        if(confirm("Você confirma que já baixou os PDFs e deseja APAGAR os cartões deste trimestre?")) {
+        if(confirm("Confirma que já baixou os PDFs e deseja APAGAR os cartões deste trimestre?")) {
             db.historico_cartoes = {};
             db.trimestre_atual[ANO_ATIVO] = obterTrimestreAtual();
             document.getElementById('popAlertaTrimestre').style.display = 'none';
             save();
-            alert("Banco de dados liberado e limpo com sucesso para o novo trimestre!");
+            alert("Banco liberado e limpo!");
+        }
+    }
+    function baixarRelatorioCartoesTrimestre() { window.print(); }
+
+    /* ============ CARDS + POPUPS DOS BLOCOS PRINCIPAIS ============ */
+    function atualizarModoCards() {
+        const isV = curUser === 'visitante';
+        const isUnidade = db.unidades_acao && db.unidades_acao[curUser];
+        const usaCards = !isV && !isUnidade;
+
+        if (usaCards) document.body.classList.add('cards-ativo');
+        else document.body.classList.remove('cards-ativo');
+
+        // Controla visibilidade do cartão da escola sabatina
+        const secCartao = document.getElementById('secCartaoUnidade');
+        const isAdminSabatina = ['admin','ger','sabatina'].includes(curUser) || isUnidade;
+        if (secCartao) {
+            secCartao.style.display = isAdminSabatina ? 'block' : 'none';
+        }
+        // Em modo cards, o painel admin fica oculto (só o cartão visível)
+        const adminPanel = document.getElementById('adminPanel');
+        if (adminPanel) {
+            adminPanel.style.display = (usaCards) ? 'none' : (isAdmin ? 'block' : 'none');
+        }
+
+        // Atualiza resumos
+        if (usaCards) {
+            const resEscala = document.getElementById('resumoEscala');
+            if (resEscala) {
+                const mIdx = parseInt(document.getElementById('selMes').value || new Date().getMonth());
+                resEscala.innerText = `Escala de ${MESES[mIdx]} / ${ANO_ATIVO}`;
+            }
+            const resPlan = document.getElementById('resumoPlan');
+            if (resPlan) resPlan.innerText = `Planejamento anual ${ANO_ATIVO}`;
+            const resDocs = document.getElementById('resumoDocs');
+            if (resDocs) {
+                const mIdx = parseInt(document.getElementById('selMes').value || new Date().getMonth());
+                const qtd = (db.docs?.[ANO_ATIVO]?.[mIdx] || []).length;
+                resDocs.innerText = `${qtd} documento(s) em ${MESES[mIdx]} / ${ANO_ATIVO}`;
+            }
+            const resTerm = document.getElementById('resumoTermometro');
+            if (resTerm) resTerm.innerText = `Gráficos do termômetro ${ANO_ATIVO}`;
+            const resLinks = document.getElementById('resumoLinks');
+            if (resLinks) {
+                const qtd = (db.links_externos || []).length;
+                resLinks.innerText = `${qtd} link(s) cadastrado(s)`;
+            }
+            const resCartao = document.getElementById('resumoCartao');
+            if (resCartao) {
+                const qtdUn = Object.keys(db.unidades_acao || {}).length;
+                resCartao.innerText = `${qtdUn} unidade(s) cadastrada(s)`;
+            }
+            const resAdmin = document.getElementById('resumoPainelAdmin');
+            if (resAdmin) {
+                const qtdM = Object.keys(MINS).length - 2;
+                resAdmin.innerText = `${qtdM} ministérios · anciãos · senhas · backups`;
+            }
         }
     }
 
-    function baixarRelatorioCartoesTrimestre() { alert("Gerando compilação de dados do trimestre..."); window.print(); }
+    let _blocoAberto = null; // { wrapperId, corpoId, parentOriginal }
+    function abrirBlocoPopup(wrapperId, titulo) {
+        if (document.body.classList.contains('cards-ativo') === false) {
+            // Visitante: não faz nada — blocos ficam abertos normalmente
+            return;
+        }
+        const wrapper = document.getElementById(wrapperId);
+        if (!wrapper) return;
+        const corpo = wrapper.querySelector('.bloco-corpo') || wrapper.querySelector('#areaEscalaPrincipal') || wrapper;
+        if (!corpo) return;
 
+        document.getElementById('popBlocoTitulo').innerText = titulo;
+        const popBody = document.getElementById('popBlocoBody');
+        popBody.innerHTML = '';
+
+        // Guarda o wrapper original
+        _blocoAberto = { wrapperId, corpoEl: corpo, parentOriginal: corpo.parentNode };
+        corpo.classList.add('em-popup');
+        popBody.appendChild(corpo);
+        document.getElementById('popBloco').style.display = 'flex';
+
+        // Se for o painel admin, garante que está visível dentro do popup
+        if (wrapperId === 'adminPanel') {
+            const adminPanel = document.getElementById('adminPanel');
+            if (adminPanel) {
+                adminPanel.style.display = 'block';
+                adminPanel.style.border = 'none';
+                adminPanel.style.padding = '0';
+                adminPanel.style.background = 'transparent';
+                // Move o adminPanel inteiro para o popup
+                popBody.innerHTML = '';
+                _blocoAberto = { wrapperId, corpoEl: adminPanel, parentOriginal: adminPanel.parentNode };
+                popBody.appendChild(adminPanel);
+                adminPanel.classList.add('em-popup');
+            }
+        }
+
+        // Se for o cartão da escola sabatina, garante que initCartaoUnidade rodou
+        if (wrapperId === 'secCartaoUnidade' && typeof initCartaoUnidade === 'function') {
+            setTimeout(() => initCartaoUnidade(), 100);
+        }
+        // Se for o termômetro, atualiza o chart
+        if (wrapperId === 'wrapperGraficoGeral' && typeof updateChart === 'function') {
+            setTimeout(() => updateChart(parseInt(document.getElementById('selMes').value || new Date().getMonth())), 100);
+        }
+    }
+
+    function fecharBlocoPopup() {
+        if (!_blocoAberto) {
+            document.getElementById('popBloco').style.display = 'none';
+            return;
+        }
+        const { corpoEl, parentOriginal } = _blocoAberto;
+        if (corpoEl && parentOriginal) {
+            corpoEl.classList.remove('em-popup');
+            parentOriginal.appendChild(corpoEl);
+        }
+        if (_blocoAberto.wrapperId === 'adminPanel') {
+            const adminPanel = document.getElementById('adminPanel');
+            if (adminPanel) {
+                adminPanel.style.border = '';
+                adminPanel.style.padding = '';
+                adminPanel.style.background = '';
+                // Reaplica a regra de visibilidade
+                if (document.body.classList.contains('cards-ativo')) adminPanel.style.display = 'none';
+                else adminPanel.style.display = 'block';
+            }
+        }
+        document.getElementById('popBloco').style.display = 'none';
+        document.getElementById('popBlocoBody').innerHTML = '';
+        _blocoAberto = null;
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            if (document.getElementById('popBloco').style.display === 'flex') fecharBlocoPopup();
+            else if (document.getElementById('popViewImg').style.display === 'flex') fecharVisualizador();
+        }
+    });
+
+    /* ============ RENDER ============ */
     function renderTodo() {
         const mIdx = parseInt(document.getElementById('selMes').value || new Date().getMonth());
         const busca = document.getElementById('buscaRapida').value.toUpperCase();
         const hojeObj = new Date();
         const hojeFormatado = `${hojeObj.getDate()}/${hojeObj.getMonth()+1}/${hojeObj.getFullYear()}`;
-
         document.getElementById('headerAnciao').innerText = `Responsável: ${getAnciaoAno(ANO_ATIVO, mIdx) || 'Não definido'}`;
         document.getElementById('headerTitulo').innerText = `ESCALA - ${MESES[mIdx]} ${ANO_ATIVO}`;
         document.getElementById('mesTesouraria').innerText = `${MESES[mIdx]} / ${ANO_ATIVO}`;
@@ -800,6 +1066,7 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
         document.getElementById('userWelcomeBar').style.display = isV ? 'none' : 'block';
 
         const isUnidade = db.unidades_acao && db.unidades_acao[curUser];
+        const usaCards = !isV && !isUnidade;
 
         if(isUnidade) {
             document.getElementById('headerTopo').style.display = 'none';
@@ -809,25 +1076,23 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
             document.getElementById('btnSairProfessor').style.display = 'block';
             document.getElementById('userWelcomeBar').style.display = 'none';
             document.getElementById('headerToggleCartaoAdmin').style.display = 'none';
+            document.getElementById('blocoPainelAdmin').style.display = 'none';
         } else {
             document.getElementById('headerTopo').style.display = 'flex';
             document.getElementById('menuNavegacaoGeral').style.display = 'flex';
             document.getElementById('areaGeralSistemaComAbas').style.display = 'block';
             document.getElementById('btnSairProfessor').style.display = 'none';
-
             const isAdminSabatina = ['admin','ger','sabatina'].includes(curUser);
             document.getElementById('headerToggleCartaoAdmin').style.display = isAdminSabatina ? 'flex' : 'none';
-
             if(!isV) {
                 document.getElementById('userWelcomeBar').innerHTML = `Olá, <b>${MINS[curUser] || curUser}</b>! Apoio: <b>${db.apoio_anciao?.[curUser] || "Pastor"}</b>`;
             }
         }
 
         document.getElementById('btnCron').style.display = 'block';
-        ['btnEventos','btnLinks','btnDados','btnTesourariaAdmin','secTesouraria', 'btnMembros'].forEach(id => {
+        ['btnEventos','btnLinks','btnDados','btnTesourariaAdmin','secTesouraria','btnMembros','btnRelatorios'].forEach(id => {
             const el = document.getElementById(id); if(el) el.style.display = (isV || isUnidade) ? 'none' : 'block';
         });
-
         document.getElementById('btnUnidades').style.display = (isAdmin || curUser === 'sabatina') ? 'block' : 'none';
         document.getElementById('btnRelatorioSabatina').style.display = (isAdmin || curUser === 'sabatina') ? 'block' : 'none';
 
@@ -841,6 +1106,13 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
             document.getElementById('adminCronControls').style.display = 'none';
         }
 
+        // Bloco do painel admin (card)
+        const blocoPainelAdmin = document.getElementById('blocoPainelAdmin');
+        if (blocoPainelAdmin) {
+            blocoPainelAdmin.style.display = (isAdmin && usaCards) ? 'block' : 'none';
+        }
+
+        // Escala
         const corpo = document.getElementById('corpoEscala'); corpo.innerHTML = "";
         const diasNoMes = new Date(ANO_ATIVO, mIdx + 1, 0).getDate();
         for(let d=1; d<=diasNoMes; d++) {
@@ -862,6 +1134,7 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
             }
         }
 
+        // Planejamento
         const corpoPlan = document.getElementById('corpoPlan');
         corpoPlan.innerHTML = "";
         if(!db.plan_anual[ANO_ATIVO]) db.plan_anual[ANO_ATIVO] = {};
@@ -869,12 +1142,16 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
             corpoPlan.innerHTML += `<tr style="border-bottom:1px solid var(--border);"><td style="width:120px; color:var(--gold); padding:10px;"><b>${m}</b></td><td><textarea ${!isAdmin?'disabled':''} style="background:transparent; color:var(--text); border:none; width:100%;" onchange="if(!db.plan_anual[${ANO_ATIVO}])db.plan_anual[${ANO_ATIVO}]={}; db.plan_anual[${ANO_ATIVO}][${i}]=this.value; save();" oninput="autoResize(this)">${db.plan_anual?.[ANO_ATIVO]?.[i] || ''}</textarea></td></tr>`;
         });
 
-        if(isAdmin) {
+        if(isAdmin && !usaCards) {
             document.getElementById('adminPanel').style.display='block';
             renderAdmin();
+        } else if (isAdmin && usaCards) {
+            renderAdmin();
         }
+
         updateChart(mIdx); renderArquivosPublicos(); renderLinksPublicos(); updateProgresso();
         setTimeout(() => { document.querySelectorAll('textarea').forEach(el => autoResize(el)); }, 200);
+        atualizarModoCards();
     }
 
     function renderAvisos() { const bar = document.getElementById('newsTicker'); if(bar) { if(db.aviso_ticker) { bar.style.display = 'block'; bar.querySelector('span').innerText = db.aviso_ticker; } else bar.style.display = 'none'; } }
@@ -935,7 +1212,6 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
         const sDb = db.senhas?.[u] || (u === 'admin' ? '123456' : null);
         if(sDb === p) { localStorage.setItem('iasd_curUser', u); location.reload(); } else { alert("Credenciais Inválidas!"); }
     }
-
     function sair() { localStorage.removeItem('iasd_curUser'); location.reload(); }
     function atuCel(d, c, v) { if(!db.escalas[d]) db.escalas[d]={}; db.escalas[d][c]=v.toUpperCase(); save(); renderTodo(); }
     function cliqueDia(dStr) { if(['admin','ger'].includes(curUser)) { window.minSelecionado ? (db.regras_manuais[dStr]=window.minSelecionado) : (delete db.regras_manuais[dStr]); save(); renderTodo(); } }
@@ -951,29 +1227,60 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
 
     function togglePass(id) { let el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; }
 
+    function addAnciaoLista() {
+        const inp = document.getElementById('novoAnciaoNome');
+        const nome = inp.value.trim();
+        if (!nome) return;
+        if (!db.lista_anciaos) db.lista_anciaos = [...LISTA_ANCIAOS_PADRAO];
+        if (db.lista_anciaos.includes(nome)) { alert("Já está na lista."); return; }
+        db.lista_anciaos.push(nome);
+        inp.value = '';
+        save(); renderAdmin();
+    }
+    function removerAnciaoLista(nome) {
+        if (!confirm(`Remover "${nome}" da lista?`)) return;
+        if (!db.lista_anciaos) return;
+        db.lista_anciaos = db.lista_anciaos.filter(n => n !== nome);
+        save(); renderAdmin();
+    }
+
     function renderAdmin() {
         const lista = document.getElementById('listaMinisterios'); lista.innerHTML = "";
         Object.keys(MINS).filter(m => !['admin','ger'].includes(m)).forEach(m => { lista.innerHTML += `<button class="btn-min ${window.minSelecionado===m?'active':''}" onclick="window.minSelecionado='${m}'; renderAdmin();">${MINS[m]}</button>`; });
+
         const gM = document.getElementById('gridMeses'); gM.innerHTML = "";
         MESES.forEach((m, i) => {
             const valAtual = getAnciaoAno(ANO_ATIVO, i);
             gM.innerHTML += `<div style="margin-bottom:3px;"><small>${m} (${ANO_ATIVO})</small><input class="input-dark" value="${valAtual}" onchange="setAnciaoAno(${ANO_ATIVO}, ${i}, this.value); save();"></div>`;
         });
+
+        const listaAncDiv = document.getElementById('listaAnciaosEdit');
+        if (listaAncDiv) {
+            const listaAtual = getListaAnciaos();
+            listaAncDiv.innerHTML = "";
+            listaAtual.forEach(a => {
+                listaAncDiv.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:5px 10px; border-radius:5px; margin-bottom:4px; font-size:0.8rem;"><span>${a}</span><button onclick="removerAnciaoLista('${a}')" style="color:red; background:none; border:none; cursor:pointer; font-weight:bold;">X</button></div>`;
+            });
+        }
+
         document.getElementById('metaBatismos').value = getMetaAno(ANO_ATIVO);
 
         const tC = document.getElementById('corpoCreds'); tC.innerHTML = "";
         Object.keys(MINS).filter(k => k !== 'pastor').forEach(k => {
             tC.innerHTML += `<tr><td style="padding:4px 0;">${MINS[k]}</td><td style="color:var(--neon); font-weight:bold; padding-left:10px;">${k}</td><td style="padding-left:10px; display:flex;"><input type="password" id="p_${k}" class="input-dark" value="${db.senhas?.[k]||''}" onchange="if(!db.senhas)db.senhas={}; db.senhas['${k}']=this.value;save();"><button onclick="togglePass('p_${k}')" style="background:none; border:none; cursor:pointer; color:var(--text);">👁️</button></td></tr>`;
         });
+
         const gA = document.getElementById('gridApoioAnciao'); gA.innerHTML = "";
+        const listaAnc = getListaAnciaos();
         Object.keys(MINS).filter(k => !['admin','ger','pastor'].includes(k)).forEach(mKey => {
-            let options = LISTA_ANCIAOS.map(anc => `<option value="${anc}" ${db.apoio_anciao?.[mKey] === anc ? 'selected' : ''}>${anc}</option>`).join('');
+            let options = listaAnc.map(anc => `<option value="${anc}" ${db.apoio_anciao?.[mKey] === anc ? 'selected' : ''}>${anc}</option>`).join('');
             gA.innerHTML += `<div style="margin-bottom:6px;"><small>${MINS[mKey]}</small><select class="input-dark" onchange="if(!db.apoio_anciao)db.apoio_anciao={}; db.apoio_anciao['${mKey}']=this.value; save();"><option value="">--</option>${options}</select></div>`;
         });
+
         if(db.aviso_ticker) document.getElementById('inputTicker').value = db.aviso_ticker;
 
         const unAncSel = document.getElementById('unAnciao');
-        if(unAncSel) { unAncSel.innerHTML = LISTA_ANCIAOS.map(a => `<option value="${a}">${a}</option>`).join(''); }
+        if(unAncSel) { unAncSel.innerHTML = listaAnc.map(a => `<option value="${a}">${a}</option>`).join(''); }
     }
 
     async function abrirPopBackups() { document.getElementById('popBackups').style.display='flex'; const lista = document.getElementById('listaBackupsNuvem'); lista.innerHTML = "Buscando...";
@@ -981,8 +1288,7 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
         snap.forEach(doc => { const b = doc.data(); lista.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; background:#16213e; color:#fff; padding:10px; margin-bottom:5px; border-radius:5px;"><div><b>${b.identificador}</b><br><small>${b.data}</small></div><button onclick="restaurarBackup('${doc.id}')" class="btn-modern">RESTAURAR</button></div>`; });
         if(snap.empty) lista.innerHTML = "Nenhum backup encontrado."; } catch(e) { lista.innerHTML = "Erro ao buscar: " + e.message; } }
     async function gerarBackupNuvem() { const nome = prompt("Nome do backup:"); if(!nome) return; showStatus("Gerando...", "saving");
-        try { await dbCloud.collection('backups_seguros').add({ identificador: nome.toUpperCase(), data: new Date().toLocaleString(), conteudo: JSON.parse(JSON.stringify(db)), criadoEm: Date.now() }); showStatus("✅ OK", "saved");
-        } catch(e) { alert(e.message); } }
+        try { await dbCloud.collection('backups_seguros').add({ identificador: nome.toUpperCase(), data: new Date().toLocaleString(), conteudo: JSON.parse(JSON.stringify(db)), criadoEm: Date.now() }); showStatus("✅ OK", "saved"); } catch(e) { alert(e.message); } }
     async function restaurarBackup(id) { if(confirm("Deseja restaurar esta versão?")) { const doc = await dbCloud.collection('backups_seguros').doc(id).get(); db = doc.data().conteudo; save(); setTimeout(() => location.reload(), 1000); } }
 
     function abrirPopLinks() { document.getElementById('popLinks').style.display='flex'; renderListaLinksAdmin(); }
@@ -1016,38 +1322,88 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
         docsAnoMes.forEach(doc => { if(doc.para === 'todos' || doc.para === curUser || ['admin','ger'].includes(curUser)) grid.innerHTML += `<div style="text-align:center; background:var(--surface); padding:10px; border:1px solid var(--border); border-radius:8px; cursor:pointer" onclick="verArquivo('${doc.data}', '${doc.ext}', '${doc.nome}')">📄<br><small>${doc.nome}</small></div>`; });
     }
 
+    /* ============ VISUALIZADOR PDF/IMAGEM ============ */
+    let _viewArquivo = { src:'', ext:'', nome:'', zoom:1, rotacao:0, pdfDoc:null, paginaAtual:1, totalPaginas:0 };
     function verArquivo(src, ext, nome) {
-        if(['ppt','pptx'].includes(ext)) {
-            const a = document.createElement('a');
-            a.href = src;
-            a.download = nome;
-            a.click();
-            return;
+        const e = (ext || '').toLowerCase();
+        if (['ppt','pptx','doc','docx','xls','xlsx'].includes(e)) {
+            const a = document.createElement('a'); a.href = src; a.download = nome; a.click(); return;
         }
-        const c = document.getElementById('viewContainer');
-        c.innerHTML = "";
-
+        _viewArquivo = { src, ext: e, nome, zoom:1, rotacao:0, pdfDoc:null, paginaAtual:1, totalPaginas:0 };
+        document.getElementById('viewArqNome').innerText = nome;
         document.getElementById('popViewImg').style.display = 'flex';
-
-        if (src.includes("pdf") || ext === "pdf") {
-            c.innerHTML = `<iframe src="${src}" title="${nome}"></iframe>`;
-        } else {
-            c.innerHTML = `<img src="${src}" alt="${nome}">`;
+        const c = document.getElementById('viewContainer'); c.innerHTML = '';
+        if (e === 'pdf' || src.includes('application/pdf') || src.startsWith('data:application/pdf')) renderPDF(src);
+        else renderImagem(src, nome);
+    }
+    function fecharVisualizador() {
+        document.getElementById('popViewImg').style.display = 'none';
+        document.getElementById('viewContainer').innerHTML = '';
+        _viewArquivo = { src:'', ext:'', nome:'', zoom:1, rotacao:0, pdfDoc:null, paginaAtual:1, totalPaginas:0 };
+    }
+    function baixarArquivoAtual() { if (!_viewArquivo.src) return; const a = document.createElement('a'); a.href = _viewArquivo.src; a.download = _viewArquivo.nome || 'arquivo'; a.click(); }
+    async function renderPDF(src) {
+        const c = document.getElementById('viewContainer');
+        try {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            let dados;
+            if (src.startsWith('data:')) {
+                const base64 = src.split(',')[1];
+                const bin = atob(base64);
+                dados = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) dados[i] = bin.charCodeAt(i);
+            } else { dados = { url: src }; }
+            const pdf = await pdfjsLib.getDocument(dados).promise;
+            _viewArquivo.pdfDoc = pdf; _viewArquivo.totalPaginas = pdf.numPages;
+            await renderPaginaPDF(1);
+        } catch (err) {
+            c.innerHTML = `<div style="color:#fff; text-align:center; padding:40px;"><p>Não foi possível renderizar o PDF.</p><p style="font-size:0.8rem; opacity:0.7;">${err.message || err}</p><button class="btn-modern" style="margin-top:15px; padding:10px 20px;" onclick="baixarArquivoAtual()">⬇️ BAIXAR ARQUIVO</button></div>`;
         }
+    }
+    async function renderPaginaPDF(numPagina) {
+        const c = document.getElementById('viewContainer'); c.innerHTML = '';
+        const pdf = _viewArquivo.pdfDoc; if (!pdf) return;
+        const page = await pdf.getPage(numPagina);
+        const scale = 1.5 * _viewArquivo.zoom;
+        const viewport = page.getViewport({ scale, rotation: _viewArquivo.rotacao });
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.height = viewport.height; canvas.width = viewport.width;
+        canvas.style.display = 'block'; canvas.style.margin = '0 auto'; canvas.style.maxWidth = '100%';
+        c.appendChild(canvas);
+        await page.render({ canvasContext: context, viewport }).promise;
+        if (_viewArquivo.totalPaginas > 1) {
+            const nav = document.createElement('div');
+            nav.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:15px; padding:10px; color:#fff;';
+            nav.innerHTML = `<button class="btn-modern" onclick="mudarPaginaPDF(-1)" ${numPagina <= 1 ? 'disabled' : ''}>← Anterior</button><span>Página ${numPagina} de ${_viewArquivo.totalPaginas}</span><button class="btn-modern" onclick="mudarPaginaPDF(1)" ${numPagina >= _viewArquivo.totalPaginas ? 'disabled' : ''}>Próxima →</button>`;
+            c.insertBefore(nav, canvas);
+        }
+    }
+    function mudarPaginaPDF(delta) { const nova = _viewArquivo.paginaAtual + delta; if (nova < 1 || nova > _viewArquivo.totalPaginas) return; _viewArquivo.paginaAtual = nova; renderPaginaPDF(nova); }
+    function renderImagem(src, nome) {
+        const c = document.getElementById('viewContainer');
+        const img = document.createElement('img'); img.src = src; img.alt = nome;
+        img.style.transform = `scale(${_viewArquivo.zoom}) rotate(${_viewArquivo.rotacao}deg)`;
+        img.style.transition = 'transform 0.3s';
+        img.onerror = () => { c.innerHTML = `<div style="color:#fff; text-align:center; padding:40px;"><p>Não foi possível renderizar a imagem.</p><button class="btn-modern" style="margin-top:15px; padding:10px 20px;" onclick="baixarArquivoAtual()">⬇️ BAIXAR ARQUIVO</button></div>`; };
+        c.innerHTML = ''; c.appendChild(img);
+    }
+    function zoomArquivo(delta) {
+        _viewArquivo.zoom = Math.max(0.5, Math.min(3, _viewArquivo.zoom + delta * 0.25));
+        if (_viewArquivo.pdfDoc) renderPaginaPDF(_viewArquivo.paginaAtual);
+        else { const img = document.querySelector('#viewContainer img'); if (img) img.style.transform = `scale(${_viewArquivo.zoom}) rotate(${_viewArquivo.rotacao}deg)`; }
+    }
+    function rotacionarArquivo() {
+        _viewArquivo.rotacao = (_viewArquivo.rotacao + 90) % 360;
+        if (_viewArquivo.pdfDoc) renderPaginaPDF(_viewArquivo.paginaAtual);
+        else { const img = document.querySelector('#viewContainer img'); if (img) img.style.transform = `scale(${_viewArquivo.zoom}) rotate(${_viewArquivo.rotacao}deg)`; }
     }
 
     function updateChart(mIdx) {
         const ctx = document.getElementById('missionaryChart').getContext('2d');
         if(missionChart) missionChart.destroy();
         const misAno = db.mis_v3?.[ANO_ATIVO] || {};
-        missionChart = new Chart(ctx, {
-            type:'bar',
-            data: {
-                labels:["Enc.","Clas.","Est.R","Minis.","Duplas","Bat."],
-                datasets:[{ data: misAno[mIdx] || [0,0,0,0,0,0], backgroundColor:['#00d2ff','#ffd700','#ff7f50','#2ecc71','#ff4757','#9b59b6'] }]
-            },
-            options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} }
-        });
+        missionChart = new Chart(ctx, { type:'bar', data: { labels:["Enc.","Clas.","Est.R","Minis.","Duplas","Bat."], datasets:[{ data: misAno[mIdx] || [0,0,0,0,0,0], backgroundColor:['#00d2ff','#ffd700','#ff7f50','#2ecc71','#ff4757','#9b59b6'] }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
     }
     function abrirPop() {
         const m = document.getElementById('selMes').value, c = document.getElementById('camposMissionarios'); c.innerHTML = "";
@@ -1060,16 +1416,12 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
     function fecharPop() { document.getElementById('popOverlay').style.display='none'; }
     function autoResize(t) { t.style.height='auto'; t.style.height=t.scrollHeight+'px'; }
 
-    /* =========================================================================
-       CARTÃO DA UNIDADE
-       ========================================================================= */
     function obterDataSabadoAtual() {
         const d = new Date(); const day = d.getDay();
         const diff = d.getDate() - day + (day === 6 ? 0 : 6) - (day === 0 ? 7 : 0);
         const sabado = new Date(d.setDate(diff));
         return `${sabado.getDate()}_${sabado.getMonth()+1}_${sabado.getFullYear()}`;
     }
-
     function addUnidadeAcao() {
         const nome = document.getElementById('unNome').value.toLowerCase().trim(); const prof = document.getElementById('unProf').value.trim(); const { value: anc } = document.getElementById('unAnciao');
         if(!nome || !prof) { alert("Preencha todos os campos!"); return; }
@@ -1077,7 +1429,6 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
         db.unidades_acao[nome] = { professor: prof, anciao: anc }; save();
         document.getElementById('unNome').value = ""; document.getElementById('unProf').value = ""; renderUnidadesAdmin();
     }
-
     function renderUnidadesAdmin() {
         const list = document.getElementById('listaUnidadesCadastradas'); list.innerHTML = "";
         Object.keys(db.unidades_acao || {}).forEach(k => {
@@ -1091,185 +1442,117 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
         if(!isUnidade && !isAdminSabatina) { document.getElementById('secCartaoUnidade').style.display = 'none'; return; }
 
         document.getElementById('secCartaoUnidade').style.display = 'block';
-
         const seletorUnidade = document.getElementById('selUnidadeCartao');
         if (seletorUnidade) {
             const unidadesDisponiveis = Object.keys(db.unidades_acao || {});
             const valorAtual = seletorUnidade.value;
             seletorUnidade.innerHTML = "";
             unidadesDisponiveis.forEach(un => {
-                let op = document.createElement('option');
-                op.value = un;
-                op.innerText = un.toUpperCase();
+                let op = document.createElement('option'); op.value = un; op.innerText = un.toUpperCase();
                 seletorUnidade.appendChild(op);
             });
-            if (valorAtual && unidadesDisponiveis.includes(valorAtual)) {
-                seletorUnidade.value = valorAtual;
-            } else if (isUnidade) {
-                seletorUnidade.value = curUser;
-            }
+            if (valorAtual && unidadesDisponiveis.includes(valorAtual)) seletorUnidade.value = valorAtual;
+            else if (isUnidade) seletorUnidade.value = curUser;
         }
-
         let unAlvo = seletorUnidade ? seletorUnidade.value : (isUnidade ? curUser : Object.keys(db.unidades_acao)[0]);
         if(!unAlvo) { document.getElementById('secCartaoUnidade').style.display = 'none'; return; }
-
         const sabKey = document.getElementById('selSabadoCartao').value || obterDataSabadoAtual();
         const dadosUnidade = db.unidades_acao[unAlvo];
-
         document.getElementById('lblCardUnidade').innerText = `UNIDADE: ${unAlvo.toUpperCase()}`;
         document.getElementById('lblCardProfessor').innerText = `PROFESSOR(A): ${dadosUnidade.professor.toUpperCase()}`;
         document.getElementById('lblCardAnciao').innerText = `ANCIÃO DE APOIO: ${dadosUnidade.anciao.toUpperCase()}`;
         document.getElementById('lblCardSabado').innerText = `SÁBADO: ${sabKey.replace(/_/g, '/')}`;
         document.getElementById('txtInfoUnidadeAtual').innerHTML = `Unidade Visualizada/Logada: <b>${unAlvo.toUpperCase()}</b>.`;
-
         if(!db.lista_alunos_fixos) db.lista_alunos_fixos = {};
-        if(!db.lista_alunos_fixos[unAlvo]) {
-            db.lista_alunos_fixos[unAlvo] = Array(TOTAL_ALUNOS).fill("");
-        }
-
+        if(!db.lista_alunos_fixos[unAlvo]) db.lista_alunos_fixos[unAlvo] = Array(TOTAL_ALUNOS).fill("");
         if(!db.historico_cartoes) db.historico_cartoes = {};
         if(!db.historico_cartoes[sabKey]) db.historico_cartoes[sabKey] = {};
         if(!db.historico_cartoes[sabKey][unAlvo]) {
             db.historico_cartoes[sabKey][unAlvo] = {
-                vistos: Array(TOTAL_ALUNOS).fill().map(() => ({ p: false, c1: false, c2: false, c3: false, c5: false, c6: false, c7: false, c8: false })),
-                visitantes: Array(TOTAL_VISITANTES).fill().map(() => ({ nome: "", telefone: "" })),
-                instrutores: Array(5).fill().map(() => ({ nome: "", s: false, q: 0 })),
-                duplas: Array(5).fill().map(() => ({ nome: "", s: false, q: 0 })),
-                batismos: 0,
-                ofertas: 0
+                vistos: Array(TOTAL_ALUNOS).fill().map(() => ({ p:false, c1:false, c2:false, c3:false, c5:false, c6:false, c7:false, c8:false })),
+                visitantes: Array(TOTAL_VISITANTES).fill().map(() => ({ nome:"", telefone:"" })),
+                instrutores: Array(5).fill().map(() => ({ nome:"", s:false, q:0 })),
+                duplas: Array(5).fill().map(() => ({ nome:"", s:false, q:0 })),
+                batismos: 0, ofertas: 0
             };
         }
-
         const payload = db.historico_cartoes[sabKey][unAlvo];
         const listagemAlunosFixos = db.lista_alunos_fixos[unAlvo];
-
-        if(!payload.visitantes) payload.visitantes = Array(TOTAL_VISITANTES).fill().map(() => ({ nome: "", telefone: "" }));
-        if(!payload.vistos) {
-            payload.vistos = Array(TOTAL_ALUNOS).fill().map(() => ({ p: false, c1: false, c2: false, c3: false, c5: false, c6: false, c7: false, c8: false }));
-        }
+        if(!payload.visitantes) payload.visitantes = Array(TOTAL_VISITANTES).fill().map(() => ({ nome:"", telefone:"" }));
+        if(!payload.vistos) payload.vistos = Array(TOTAL_ALUNOS).fill().map(() => ({ p:false, c1:false, c2:false, c3:false, c5:false, c6:false, c7:false, c8:false }));
 
         const corpo = document.getElementById('corpoAlunos'); corpo.innerHTML = "";
         for(let i=0; i<TOTAL_ALUNOS; i++) {
             let nomeFixo = listagemAlunosFixos[i] || "";
-            let ck = payload.vistos[i] || { p: false, c1: false, c2: false, c3: false, c5: false, c6: false, c7: false, c8: false };
+            let ck = payload.vistos[i] || { p:false, c1:false, c2:false, c3:false, c5:false, c6:false, c7:false, c8:false };
             corpo.innerHTML += `<tr>
                 <td><input type="text" class="input-aluno" id="nome_${i}" placeholder="Nome do Aluno..." value="${nomeFixo}" onkeydown="handleNomeEnter(event, ${i}, '${unAlvo}', '${sabKey}')" onblur="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></td>
                 <td><input type="checkbox" id="p_${i}" ${ck.p?'checked':''} onchange="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></td>
                 ${[1,2,3,5,6,7,8].map(n => `<td><input type="checkbox" id="c${n}_${i}" ${ck['c'+n]?'checked':''} onchange="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></td>`).join('')}
             </tr>`;
         }
-
         const corpoVis = document.getElementById('corpoVisitantes'); corpoVis.innerHTML = "";
         for(let i=0; i<TOTAL_VISITANTES; i++) {
-            let vis = payload.visitantes[i] || { nome: "", telefone: "" };
-            corpoVis.innerHTML += `<tr>
-                <td><input type="text" class="input-aluno" style="text-align:left; padding-left:10px;" id="vis_nome_${i}" placeholder="Nome do Visitante..." value="${vis.nome}" onblur="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></td>
-                <td><input type="text" class="input-aluno" id="vis_tel_${i}" placeholder="(00) 00000-0000" value="${vis.telefone}" onblur="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></td>
-            </tr>`;
+            let vis = payload.visitantes[i] || { nome:"", telefone:"" };
+            corpoVis.innerHTML += `<tr><td><input type="text" class="input-aluno" style="text-align:left; padding-left:10px;" id="vis_nome_${i}" placeholder="Nome do Visitante..." value="${vis.nome}" onblur="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></td><td><input type="text" class="input-aluno" id="vis_tel_${i}" placeholder="(00) 00000-0000" value="${vis.telefone}" onblur="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></td></tr>`;
         }
-
         const contIns = document.getElementById('listaInstrutores'); contIns.innerHTML = "";
         for(let i=0; i<5; i++) {
-            let ins = payload.instrutores[i] || { nome: "", s: false, q: 0 };
+            let ins = payload.instrutores[i] || { nome:"", s:false, q:0 };
             contIns.innerHTML += `<div class="row-missao"><input type="text" class="input-aluno" id="ins_n_${i}" placeholder="Instrutor ${i+1}" value="${ins.nome}" onblur="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"><div><input type="checkbox" id="ins_s_${i}" ${ins.s?'checked':''} onchange="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"> SIM</div><input type="number" id="ins_q_${i}" value="${ins.q}" min="0" class="input-qtd" oninput="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></div>`;
         }
-
         const contDup = document.getElementById('listaDuplas'); contDup.innerHTML = "";
         for(let i=0; i<5; i++) {
-            let dup = payload.duplas[i] || { nome: "", s: false, q: 0 };
+            let dup = payload.duplas[i] || { nome:"", s:false, q:0 };
             contDup.innerHTML += `<div class="row-missao"><input type="text" class="input-aluno" id="dup_n_${i}" placeholder="Dupla ${i+1}" value="${dup.nome}" onblur="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"><div><input type="checkbox" id="dup_s_${i}" ${dup.s?'checked':''} onchange="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"> SIM</div><input type="number" id="dup_q_${i}" value="${dup.q}" min="0" class="input-qtd" oninput="sincronizarEGuardarCartao('${unAlvo}', '${sabKey}')"></div>`;
         }
-
         document.getElementById('inputBatismos').value = payload.batismos || 0;
         document.getElementById('inputOfertas').value = parseFloat(payload.ofertas || 0).toFixed(2);
         calcularCartao();
     }
 
     function handleNomeEnter(event, index, unAlvo, sabKey) {
-        if(event.key === 'Enter') {
-            event.preventDefault();
-            sincronizarEGuardarCartao(unAlvo, sabKey);
-            const nextInput = document.getElementById(`nome_${index + 1}`);
-            if(nextInput) nextInput.focus();
-            else event.target.blur();
-        }
+        if(event.key === 'Enter') { event.preventDefault(); sincronizarEGuardarCartao(unAlvo, sabKey); const nextInput = document.getElementById(`nome_${index + 1}`); if(nextInput) nextInput.focus(); else event.target.blur(); }
     }
-
     function forçarCalculoProf() {
         const isUnidade = db.unidades_acao && db.unidades_acao[curUser];
         let unAlvo = isUnidade ? curUser : (document.getElementById('selUnidadeCartao') ? document.getElementById('selUnidadeCartao').value : Object.keys(db.unidades_acao)[0]);
         const sabKey = document.getElementById('selSabadoCartao').value || obterDataSabadoAtual();
         sincronizarEGuardarCartao(unAlvo, sabKey);
     }
-
     function sincronizarEGuardarCartao(unAlvo, sabKey) {
         if(!db.historico_cartoes[sabKey] || !db.historico_cartoes[sabKey][unAlvo]) return;
         let payload = db.historico_cartoes[sabKey][unAlvo];
-
         payload.batismos = parseInt(document.getElementById('inputBatismos').value) || 0;
         payload.ofertas = parseFloat(document.getElementById('inputOfertas').value) || 0;
-
         for(let i=0; i<TOTAL_ALUNOS; i++) {
             db.lista_alunos_fixos[unAlvo][i] = document.getElementById(`nome_${i}`).value;
-            payload.vistos[i] = {
-                p: document.getElementById(`p_${i}`).checked,
-                c1: document.getElementById(`c1_${i}`).checked,
-                c2: document.getElementById(`c2_${i}`).checked,
-                c3: document.getElementById(`c3_${i}`).checked,
-                c5: document.getElementById(`c5_${i}`).checked,
-                c6: document.getElementById(`c6_${i}`).checked,
-                c7: document.getElementById(`c7_${i}`).checked,
-                c8: document.getElementById(`c8_${i}`).checked,
-            };
+            payload.vistos[i] = { p:document.getElementById(`p_${i}`).checked, c1:document.getElementById(`c1_${i}`).checked, c2:document.getElementById(`c2_${i}`).checked, c3:document.getElementById(`c3_${i}`).checked, c5:document.getElementById(`c5_${i}`).checked, c6:document.getElementById(`c6_${i}`).checked, c7:document.getElementById(`c7_${i}`).checked, c8:document.getElementById(`c8_${i}`).checked };
         }
-
-        for(let i=0; i<TOTAL_VISITANTES; i++) {
-            payload.visitantes[i] = {
-                nome: document.getElementById(`vis_nome_${i}`).value,
-                telefone: document.getElementById(`vis_tel_${i}`).value
-            };
-        }
-
+        for(let i=0; i<TOTAL_VISITANTES; i++) payload.visitantes[i] = { nome:document.getElementById(`vis_nome_${i}`).value, telefone:document.getElementById(`vis_tel_${i}`).value };
         for(let i=0; i<5; i++) {
-            payload.instrutores[i] = { nome: document.getElementById(`ins_n_${i}`).value, s: document.getElementById(`ins_s_${i}`).checked, q: parseInt(document.getElementById(`ins_q_${i}`).value) || 0 };
-            payload.duplas[i] = { nome: document.getElementById(`dup_n_${i}`).value, s: document.getElementById(`dup_s_${i}`).checked, q: parseInt(document.getElementById(`dup_q_${i}`).value) || 0 };
+            payload.instrutores[i] = { nome:document.getElementById(`ins_n_${i}`).value, s:document.getElementById(`ins_s_${i}`).checked, q:parseInt(document.getElementById(`ins_q_${i}`).value) || 0 };
+            payload.duplas[i] = { nome:document.getElementById(`dup_n_${i}`).value, s:document.getElementById(`dup_s_${i}`).checked, q:parseInt(document.getElementById(`dup_q_${i}`).value) || 0 };
         }
-
         calcularCartao();
-
-        /* Atualiza mis_v3 do ANO ATIVO (não mais do ano corrente do sistema) */
         const mIdx = new Date().getMonth();
         let totalEstudosGerais = 0, totalDuplasGerais = 0, totalBatismosGerais = 0;
-
         Object.keys(db.historico_cartoes[sabKey] || {}).forEach(unKey => {
             let pUn = db.historico_cartoes[sabKey][unKey];
             let fixosUn = db.lista_alunos_fixos[unKey] || [];
-
-            (pUn.vistos || []).forEach((ck, idx) => {
-                let nomeAl = fixosUn[idx] || "";
-                if(nomeAl && ck.c3) totalEstudosGerais++;
-            });
+            (pUn.vistos || []).forEach((ck, idx) => { let nomeAl = fixosUn[idx] || ""; if(nomeAl && ck.c3) totalEstudosGerais++; });
             pUn.instrutores.forEach(i => { if(i.s) totalEstudosGerais += i.q; });
             pUn.duplas.forEach(d => { if(d.s) { totalEstudosGerais += d.q; totalDuplasGerais++; } });
             totalBatismosGerais += pUn.batismos || 0;
         });
-
         const arr = ensureMisAno(ANO_ATIVO, mIdx);
-        arr[2] = totalEstudosGerais;
-        arr[4] = totalDuplasGerais;
-        arr[5] = totalBatismosGerais;
-
+        arr[2] = totalEstudosGerais; arr[4] = totalDuplasGerais; arr[5] = totalBatismosGerais;
         showStatus("Sincronizando...", "saving");
-        dbCloud.collection('dados').doc('estrela_v102').set(db).then(() => {
-            showStatus("✅ Dados Guardados", "saved");
-            updateProgresso();
-        });
+        dbCloud.collection('dados').doc('estrela_v102').set(db).then(() => { showStatus("✅ Dados Guardados", "saved"); updateProgresso(); });
     }
-
     function calcularCartao() {
         let d = { ativos:0, pres:0, v1:0, v2:0, v3:0, v4:0, v5:0, v6:0, v7:0, v8:0, qEstudosIns:0, qEstudosDup:0 };
         d.v4 = parseInt(document.getElementById('inputBatismos').value) || 0;
-
         for(let i=0; i<TOTAL_ALUNOS; i++) {
             let elNome = document.getElementById(`nome_${i}`);
             if(elNome && elNome.value.trim() !== "") {
@@ -1278,92 +1561,46 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
                 [1,2,3,5,6,7,8].forEach(n => { if(document.getElementById(`c${n}_${i}`).checked) d['v'+n]++; });
             }
         }
-
         for(let i=0; i<5; i++) {
             if(document.getElementById(`ins_s_${i}`).checked) d.qEstudosIns += parseInt(document.getElementById(`ins_q_${i}`).value) || 0;
             if(document.getElementById(`dup_s_${i}`).checked) d.qEstudosDup += parseInt(document.getElementById(`dup_q_${i}`).value) || 0;
         }
-
         for(let n=1; n<=8; n++) { let el = document.getElementById('v'+n); if(el) el.innerText = d['v'+n]; }
         document.getElementById('totPres').innerText = d.pres;
         renderGraficosCartao(d);
     }
-
     function renderGraficosCartao(d) {
         const m = d.ativos || 1; const ctx1 = document.getElementById('graf1'); const ctx2 = document.getElementById('graf2'); if(!ctx1 || !ctx2) return;
         if(g1) g1.destroy(); if(g2) g2.destroy();
-        g1 = new Chart(ctx1, {
-            type: 'bar',
-            data: { labels: ['Presença', '1. Lição', '2. Estudo Diário'], datasets: [{ label: '% Aproveitamento', data: [(d.pres/m*100), (d.v1/m*100), (d.v2/m*100)], backgroundColor: ['#1a365d','#00d2ff','#2ecc71'] }] },
-            options: { scales: { y: { max: 100 } }, maintainAspectRatio: false }
-        });
-        g2 = new Chart(ctx2, {
-            type: 'bar',
-            data: { labels: ['3. Est. Alunos', '4. Batismos', '7. Visitas', '8. Solidário', 'Est. Instrutores', 'Est. Duplas'], datasets: [{ label: 'Quantidade Total', data: [d.v3, d.v4, d.v7, d.v8, d.qEstudosIns, d.qEstudosDup], backgroundColor: '#ff7f50' }] },
-            options: { maintainAspectRatio: false }
-        });
+        g1 = new Chart(ctx1, { type:'bar', data:{ labels:['Presença','1. Lição','2. Estudo Diário'], datasets:[{ label:'% Aproveitamento', data:[(d.pres/m*100),(d.v1/m*100),(d.v2/m*100)], backgroundColor:['#1a365d','#00d2ff','#2ecc71'] }] }, options:{ scales:{ y:{ max:100 } }, maintainAspectRatio:false } });
+        g2 = new Chart(ctx2, { type:'bar', data:{ labels:['3. Est. Alunos','4. Batismos','7. Visitas','8. Solidário','Est. Instrutores','Est. Duplas'], datasets:[{ label:'Quantidade Total', data:[d.v3,d.v4,d.v7,d.v8,d.qEstudosIns,d.qEstudosDup], backgroundColor:'#ff7f50' }] }, options:{ maintainAspectRatio:false } });
     }
 
     function abrirRelatorioSabatina() {
         document.getElementById('popRelatorioSabatina').style.display = 'flex';
-        const corpo = document.getElementById('corpoRelatorioSecretaria');
-        corpo.innerHTML = "";
-
+        const corpo = document.getElementById('corpoRelatorioSecretaria'); corpo.innerHTML = "";
         const todosSabados = listarSabadosDoAno(ANO_ATIVO);
-        let tAtivos = 0, tPres = 0, tVisitas = 0, tOfertas = 0, sabadosComDados = 0;
-
+        let tAtivos=0, tPres=0, tVisitas=0, tOfertas=0, sabadosComDados=0;
         todosSabados.forEach(sabKey => {
-            let sabDados = db.historico_cartoes?.[sabKey];
-            if(!sabDados) return;
-
-            let sAtivos = 0, sPres = 0, sVisitas = 0, sOfertas = 0, temRegistro = false;
-
+            let sabDados = db.historico_cartoes?.[sabKey]; if(!sabDados) return;
+            let sAtivos=0, sPres=0, sVisitas=0, sOfertas=0, temRegistro=false;
             Object.keys(sabDados).forEach(unKey => {
-                let un = sabDados[unKey];
-                let fixosUn = db.lista_alunos_fixos?.[unKey] || [];
-                temRegistro = true;
-                sOfertas += parseFloat(un.ofertas || 0);
-
-                let tabelaVistos = un.vistos || [];
-                tabelaVistos.forEach((ck, idx) => {
+                let un = sabDados[unKey]; let fixosUn = db.lista_alunos_fixos?.[unKey] || [];
+                temRegistro = true; sOfertas += parseFloat(un.ofertas || 0);
+                (un.vistos || []).forEach((ck, idx) => {
                     let nomeAl = fixosUn[idx] || "";
-                    if(nomeAl && nomeAl.trim() !== "") {
-                        sAtivos++;
-                        if(ck.p) sPres++;
-                        if(ck.c7) sVisitas++;
-                    }
+                    if(nomeAl && nomeAl.trim() !== "") { sAtivos++; if(ck.p) sPres++; if(ck.c7) sVisitas++; }
                 });
             });
-
             if(temRegistro) {
-                sabadosComDados++;
-                tAtivos += sAtivos; tPres += sPres; tVisitas += sVisitas; tOfertas += sOfertas;
+                sabadosComDados++; tAtivos+=sAtivos; tPres+=sPres; tVisitas+=sVisitas; tOfertas+=sOfertas;
                 let percPres = sAtivos > 0 ? ((sPres / sAtivos) * 100).toFixed(1) : "0.0";
-
-                corpo.innerHTML += `<tr>
-                    <td><b>${sabKey.replace(/_/g, '/')}</b></td>
-                    <td>${sAtivos}</td>
-                    <td>${sPres}</td>
-                    <td style="color:var(--neon)">${percPres}%</td>
-                    <td>${sVisitas}</td>
-                    <td style="color:var(--green); font-weight:bold;">R$ ${sOfertas.toFixed(2)}</td>
-                </tr>`;
+                corpo.innerHTML += `<tr><td><b>${sabKey.replace(/_/g,'/')}</b></td><td>${sAtivos}</td><td>${sPres}</td><td style="color:var(--neon)">${percPres}%</td><td>${sVisitas}</td><td style="color:var(--green); font-weight:bold;">R$ ${sOfertas.toFixed(2)}</td></tr>`;
             }
         });
-
         let percGeral = tAtivos > 0 ? ((tPres / tAtivos) * 100).toFixed(1) : "0.0";
-        corpo.innerHTML += `<tr class="row-total-secre">
-            <td>SOMATÓRIA / MÉDIA ${ANO_ATIVO}</td>
-            <td>${tAtivos} (Total)</td>
-            <td>${tPres} (Total)</td>
-            <td>Média: ${percGeral}%</td>
-            <td>${tVisitas} Visitas</td>
-            <td>Total: R$ ${tOfertas.toFixed(2)}</td>
-        </tr>`;
-
-        if(sabadosComDados === 0) {
-            corpo.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--red);">Nenhum cartão foi preenchido neste trimestre ainda!</td></tr>`;
-        }
+        corpo.innerHTML += `<tr class="row-total-secre"><td>SOMATÓRIA / MÉDIA ${ANO_ATIVO}</td><td>${tAtivos} (Total)</td><td>${tPres} (Total)</td><td>Média: ${percGeral}%</td><td>${tVisitas} Visitas</td><td>Total: R$ ${tOfertas.toFixed(2)}</td></tr>`;
+        if(sabadosComDados === 0) corpo.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--red);">Nenhum cartão foi preenchido neste trimestre ainda!</td></tr>`;
     }
 
     const sM = document.getElementById('selMes'); MESES.forEach((m, i) => sM.innerHTML += `<option value="${i}" ${i==new Date().getMonth()?'selected':''}>${m}</option>`);
@@ -1371,18 +1608,273 @@ dbCloud.collection('dados').doc('estrela_v102').onSnapshot(doc => {
     function toggleAdminPanel() {
         const conteudo = document.getElementById('conteudoAdmin');
         const botao = document.getElementById('btnMinimizarAdmin');
+        if (conteudo.style.display === 'none') { conteudo.style.display = 'block'; botao.innerHTML = 'Minimizar ➖'; botao.style.borderColor = 'var(--neon)'; botao.style.color = 'var(--neon)'; }
+        else { conteudo.style.display = 'none'; botao.innerHTML = 'Expandir ➕'; botao.style.borderColor = 'var(--gold)'; botao.style.color = 'var(--gold)'; }
+    }
 
-        if (conteudo.style.display === 'none') {
-            conteudo.style.display = 'block';
-            botao.innerHTML = 'Minimizar ➖';
-            botao.style.borderColor = 'var(--neon)';
-            botao.style.color = 'var(--neon)';
-        } else {
-            conteudo.style.display = 'none';
-            botao.innerHTML = 'Expandir ➕';
-            botao.style.borderColor = 'var(--gold)';
-            botao.style.color = 'var(--gold)';
-        }
+    /* ============ RELATÓRIOS ============ */
+    function obterPeriodoRelatorio(tipo, mesIdx) {
+        const ano = ANO_ATIVO; const mes = parseInt(mesIdx); let meses = []; let label = "";
+        if (tipo === 'mes') { meses = [{ ano, mes }]; label = `${MESES[mes]} / ${ano}`; }
+        else if (tipo === 'trimestre') { const t = Math.floor(mes / 3); const inicio = t * 3; for (let i = inicio; i < inicio + 3; i++) meses.push({ ano, mes: i }); label = `T${t+1} / ${ano} (${MESES[inicio]} a ${MESES[inicio+2]})`; }
+        else if (tipo === 'ano') { for (let i = 0; i < 12; i++) meses.push({ ano, mes: i }); label = `Ano ${ano}`; }
+        return { meses, label, ano };
+    }
+    function deptoPermitido(depto) {
+        if (['admin','ger','pastor'].includes(curUser)) return true;
+        if (curUser === 'sabatina' && depto === 'sabatina') return true;
+        if (curUser === 'musica' && depto === 'musica') return true;
+        if (curUser === 'sonoplastia' && depto === 'sonoplastia') return true;
+        if (curUser === 'diaconato' && depto === 'diaconato') return true;
+        if (curUser === 'pessoal' && depto === 'pessoal') return true;
+        if (curUser === 'mordomia' && depto === 'mordomia') return true;
+        const genericos = ['mulher','homens','jovem','adolescentes','aventureiros','desbravadores','familia','saude'];
+        if (genericos.includes(depto) && curUser === depto) return true;
+        return false;
+    }
+    const DEPTOS_RELATORIO = {
+        sabatina:{nome:"Escola Sabatina",tipo:"crm"}, musica:{nome:"Música",tipo:"escala",col:"mu"}, sonoplastia:{nome:"Sonoplastia",tipo:"escala",col:"so"}, diaconato:{nome:"Diaconato",tipo:"escala",col:"di"}, recepcao:{nome:"Recepção",tipo:"escala",col:"re"}, pessoal:{nome:"M. Pessoal",tipo:"crm"}, mordomia:{nome:"Mordomia",tipo:"ofertas"}, mulher:{nome:"M. Mulher",tipo:"mis"}, homens:{nome:"M. Homens",tipo:"mis"}, jovem:{nome:"M. Jovem",tipo:"mis"}, adolescentes:{nome:"Adolescentes",tipo:"mis"}, aventureiros:{nome:"Aventureiros",tipo:"mis"}, desbravadores:{nome:"Desbravadores",tipo:"mis"}, familia:{nome:"M. Família",tipo:"mis"}, saude:{nome:"Saúde",tipo:"mis"}
+    };
+    function popularSelectsRelatorios() {
+        ['relMes','relgMes'].forEach(id => { const sel = document.getElementById(id); if (!sel) return; sel.innerHTML = ""; MESES.forEach((m, i) => { sel.innerHTML += `<option value="${i}" ${i==new Date().getMonth()?'selected':''}>${m}</option>`; }); });
+        const selDepto = document.getElementById('relDepto'); if (selDepto) { selDepto.innerHTML = ""; Object.keys(DEPTOS_RELATORIO).forEach(k => { if (deptoPermitido(k)) selDepto.innerHTML += `<option value="${k}">${DEPTOS_RELATORIO[k].nome}</option>`; }); }
+    }
+    function abrirPopRelatorios() { popularSelectsRelatorios(); document.getElementById('popRelatorios').style.display = 'flex'; renderRelatorio(); }
+    function abrirPopRelatorioGeral() { if (!['admin','ger','pastor'].includes(curUser)) { alert("Apenas Admin/Gerência/Pastor."); return; } popularSelectsRelatorios(); document.getElementById('popRelatorioGeral').style.display = 'flex'; renderRelatorioGeral(); }
+
+    function coletarDadosCRM(periodo) {
+        const { meses } = periodo;
+        let resultado = { sabados:[], porUnidade:{}, crm:{v1:0,v2:0,v3:0,v4:0,v5:0,v6:0,v7:0,v8:0}, totalAtivos:0, totalPres:0, totalVisitas:0, totalOfertas:0, totalEstudos:0, totalInstrutores:0, totalDuplas:0, sabadosComDados:0 };
+        meses.forEach(({ ano:a, mes }) => {
+            const sabadosDoMes = listarSabadosDoAno(a).filter(s => parseInt(s.split('_')[1]) === mes + 1);
+            sabadosDoMes.forEach(sabKey => {
+                const sabDados = db.historico_cartoes?.[sabKey]; if (!sabDados) return;
+                let sAtivos=0, sPres=0, sVisitas=0, sOfertas=0, temRegistro=false;
+                let sCrm = { v1:0, v2:0, v3:0, v4:0, v5:0, v6:0, v7:0, v8:0 };
+                Object.keys(sabDados).forEach(unKey => {
+                    const un = sabDados[unKey]; const fixos = db.lista_alunos_fixos?.[unKey] || [];
+                    temRegistro = true; sOfertas += parseFloat(un.ofertas || 0);
+                    if (!resultado.porUnidade[unKey]) resultado.porUnidade[unKey] = { nome:unKey.toUpperCase(), professor: db.unidades_acao?.[unKey]?.professor || "-", ativos:0, pres:0, visitas:0, ofertas:0, sabados:0 };
+                    resultado.porUnidade[unKey].sabados++;
+                    resultado.porUnidade[unKey].ofertas += parseFloat(un.ofertas || 0);
+                    (un.vistos || []).forEach((ck, idx) => {
+                        const nomeAl = fixos[idx] || "";
+                        if (nomeAl && nomeAl.trim() !== "") {
+                            sAtivos++;
+                            if (ck.p) sPres++;
+                            if (ck.c1) sCrm.v1++;
+                            if (ck.c2) sCrm.v2++;
+                            if (ck.c3) sCrm.v3++;
+                            if (ck.c5) sCrm.v5++;
+                            if (ck.c6) sCrm.v6++;
+                            if (ck.c7) sCrm.v7++;
+                            if (ck.c8) sCrm.v8++;
+                            if (ck.c7) sVisitas++;
+                            resultado.porUnidade[unKey].ativos++;
+                            if (ck.p) resultado.porUnidade[unKey].pres++;
+                            if (ck.c7) resultado.porUnidade[unKey].visitas++;
+                        }
+                    });
+                    sCrm.v4 += un.batismos || 0;
+                });
+                if (temRegistro) {
+                    resultado.sabadosComDados++; resultado.totalAtivos += sAtivos; resultado.totalPres += sPres; resultado.totalVisitas += sVisitas; resultado.totalOfertas += sOfertas;
+                    Object.keys(sCrm).forEach(k => resultado.crm[k] += sCrm[k]);
+                    resultado.sabados.push({ data:sabKey.replace(/_/g,'/'), ativos:sAtivos, pres:sPres, perc: sAtivos > 0 ? ((sPres/sAtivos)*100).toFixed(1) : "0.0", visitas:sVisitas, ofertas:sOfertas });
+                }
+            });
+        });
+        return resultado;
+    }
+    function coletarDadosEscala(periodo, coluna) {
+        const { meses } = periodo;
+        let resultado = { totalCultos:0, preenchidos:0, pendentes:[], porDia:[] };
+        meses.forEach(({ ano:a, mes }) => {
+            const diasNoMes = new Date(a, mes + 1, 0).getDate();
+            for (let d = 1; d <= diasNoMes; d++) {
+                const dt = new Date(a, mes, d); const sem = dt.getDay(); const dStr = `${d}/${mes+1}/${a}`; const dtF = dt.toISOString().split('T')[0];
+                const idEv = db.eventos_especiais?.[dtF];
+                if (![0,3,6].includes(sem) && !idEv) continue;
+                resultado.totalCultos++;
+                const valor = db.escalas?.[dStr]?.[coluna] || ""; const preenchido = valor.trim() !== "";
+                if (preenchido) resultado.preenchidos++; else resultado.pendentes.push({ data:dStr, dia:["DOM","SEG","TER","QUA","QUI","SEX","SAB"][sem] });
+                resultado.porDia.push({ data:dStr, dia:["DOM","SEG","TER","QUA","QUI","SEX","SAB"][sem], valor:valor || "—", status: preenchido ? "OK" : "PENDENTE" });
+            }
+        });
+        return resultado;
+    }
+    function coletarDadosOfertas(periodo) {
+        const crm = coletarDadosCRM(periodo);
+        let melhorSabado = { data:"-", valor:0 };
+        crm.sabados.forEach(s => { if (s.ofertas > melhorSabado.valor) melhorSabado = { data:s.data, valor:s.ofertas }; });
+        return { total:crm.totalOfertas, mediaPorSabado: crm.sabadosComDados > 0 ? crm.totalOfertas/crm.sabadosComDados : 0, melhorSabado, sabados:crm.sabados, porUnidade:Object.values(crm.porUnidade) };
+    }
+    function coletarDadosMis(periodo) {
+        const { meses } = periodo; let resultado = { totais:[0,0,0,0,0,0], porMes:[] };
+        meses.forEach(({ ano:a, mes }) => {
+            const arr = getMisAno(a, mes);
+            resultado.porMes.push({ mes:MESES[mes], valores:arr });
+            arr.forEach((v, i) => resultado.totais[i] += parseInt(v || 0));
+        });
+        return resultado;
+    }
+
+    function renderRelatorio() {
+        const tipo = document.getElementById('relPeriodo').value, mesIdx = document.getElementById('relMes').value, depto = document.getElementById('relDepto').value;
+        const periodo = obterPeriodoRelatorio(tipo, mesIdx); const info = DEPTOS_RELATORIO[depto]; if (!info) return;
+        let html = `<div style="text-align:center; margin-bottom:20px;"><h2 style="color:#1a365d; margin:0;">RELATÓRIO — ${info.nome.toUpperCase()}</h2><p style="color:#475569; margin:5px 0;"><b>Período:</b> ${periodo.label}</p><p style="color:#475569; margin:5px 0; font-size:0.85rem;">Gerado em ${new Date().toLocaleString('pt-BR')}</p></div>`;
+        if (info.tipo === 'crm') html += renderRelatorioCRM(coletarDadosCRM(periodo));
+        else if (info.tipo === 'escala') html += renderRelatorioEscala(coletarDadosEscala(periodo, info.col), info.nome);
+        else if (info.tipo === 'ofertas') html += renderRelatorioOfertas(coletarDadosOfertas(periodo));
+        else if (info.tipo === 'mis') html += renderRelatorioMis(coletarDadosMis(periodo), info.nome);
+        document.getElementById('relConteudo').innerHTML = html;
+    }
+    function renderRelatorioCRM(d) {
+        return `<h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">RESUMO</h3>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:20px;">
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">SÁBADOS COM DADOS</div><div style="font-size:1.5rem; font-weight:900; color:#1a365d;">${d.sabadosComDados}</div></div>
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">ALUNOS ATIVOS</div><div style="font-size:1.5rem; font-weight:900; color:#1a365d;">${d.totalAtivos}</div></div>
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">MÉDIA PRESENÇA</div><div style="font-size:1.5rem; font-weight:900; color:#2ecc71;">${d.totalAtivos > 0 ? ((d.totalPres/d.totalAtivos)*100).toFixed(1) : "0.0"}%</div></div>
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">OFERTAS TOTAIS</div><div style="font-size:1.5rem; font-weight:900; color:#1a365d;">R$ ${d.totalOfertas.toFixed(2)}</div></div>
+        </div>
+        <h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">POR SÁBADO</h3>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:0.85rem;">
+            <thead><tr style="background:#1a365d; color:#fff;"><th style="padding:8px; border:1px solid #cbd5e1;">Data</th><th style="padding:8px; border:1px solid #cbd5e1;">Ativos</th><th style="padding:8px; border:1px solid #cbd5e1;">Presentes</th><th style="padding:8px; border:1px solid #cbd5e1;">%</th><th style="padding:8px; border:1px solid #cbd5e1;">Visitas</th><th style="padding:8px; border:1px solid #cbd5e1;">Ofertas</th></tr></thead>
+            <tbody>${d.sabados.map(s => `<tr><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;"><b>${s.data}</b></td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.ativos}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.pres}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center; color:#00d2ff; font-weight:bold;">${s.perc}%</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.visitas}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center; color:#2ecc71; font-weight:bold;">R$ ${s.ofertas.toFixed(2)}</td></tr>`).join('')}</tbody>
+        </table>
+        <h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">POR UNIDADE</h3>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:0.85rem;">
+            <thead><tr style="background:#1a365d; color:#fff;"><th style="padding:8px; border:1px solid #cbd5e1;">Unidade</th><th style="padding:8px; border:1px solid #cbd5e1;">Professor</th><th style="padding:8px; border:1px solid #cbd5e1;">Ativos</th><th style="padding:8px; border:1px solid #cbd5e1;">Presenças</th><th style="padding:8px; border:1px solid #cbd5e1;">%</th><th style="padding:8px; border:1px solid #cbd5e1;">Visitas</th><th style="padding:8px; border:1px solid #cbd5e1;">Ofertas</th></tr></thead>
+            <tbody>${Object.values(d.porUnidade).map(u => { const perc = u.ativos > 0 ? ((u.pres/u.ativos)*100).toFixed(1) : "0.0"; return `<tr><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;"><b>${u.nome}</b></td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${u.professor}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${u.ativos}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${u.pres}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#00d2ff;">${perc}%</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${u.visitas}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#2ecc71;">R$ ${u.ofertas.toFixed(2)}</td></tr>`; }).join('')}</tbody>
+        </table>
+        <h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">CRM AGREGADO</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem;"><tbody>
+            <tr><td style="padding:8px; border:1px solid #cbd5e1;">1. Têm lição</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${d.crm.v1}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #cbd5e1;">2. Estudaram diariamente</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${d.crm.v2}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #cbd5e1;">3. Deram estudos bíblicos</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${d.crm.v3}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #cbd5e1;">4. Batismos</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#2ecc71;">${d.crm.v4}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #cbd5e1;">5. Oraram por estudante</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${d.crm.v5}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #cbd5e1;">6. Distribuíram literatura</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${d.crm.v6}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #cbd5e1;">7. Receberam visita</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${d.crm.v7}</td></tr>
+            <tr><td style="padding:8px; border:1px solid #cbd5e1;">8. Ações solidárias</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${d.crm.v8}</td></tr>
+        </tbody></table>`;
+    }
+    function renderRelatorioEscala(d, nome) {
+        const perc = d.totalCultos > 0 ? ((d.preenchidos/d.totalCultos)*100).toFixed(1) : "0.0";
+        return `<h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">CUMPRIMENTO DE ESCALA</h3>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:20px;">
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">CULTOS NO PERÍODO</div><div style="font-size:1.5rem; font-weight:900; color:#1a365d;">${d.totalCultos}</div></div>
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">ESCALAS PREENCHIDAS</div><div style="font-size:1.5rem; font-weight:900; color:#2ecc71;">${d.preenchidos}</div></div>
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">CUMPRIMENTO</div><div style="font-size:1.5rem; font-weight:900; color:#00d2ff;">${perc}%</div></div>
+        </div>
+        <h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">POR CULTO</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem; margin-bottom:20px;">
+            <thead><tr style="background:#1a365d; color:#fff;"><th style="padding:8px; border:1px solid #cbd5e1;">Data</th><th style="padding:8px; border:1px solid #cbd5e1;">Dia</th><th style="padding:8px; border:1px solid #cbd5e1;">${nome}</th><th style="padding:8px; border:1px solid #cbd5e1;">Status</th></tr></thead>
+            <tbody>${d.porDia.map(p => `<tr><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${p.data}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${p.dia}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${p.valor}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:${p.status === 'OK' ? '#2ecc71' : '#ff4757'};">${p.status}</td></tr>`).join('')}</tbody>
+        </table>
+        ${d.pendentes.length > 0 ? `<h3 style="color:#ff4757; border-bottom:2px solid #ff4757; padding-bottom:5px;">PENDÊNCIAS</h3><ul style="color:#1a365d; font-size:0.85rem;">${d.pendentes.map(p => `<li>${p.data} (${p.dia}) — sem ${nome.toLowerCase()}</li>`).join('')}</ul>` : `<p style="color:#2ecc71; font-weight:bold; text-align:center; padding:15px; background:#f0fdf4; border-radius:8px;">✅ Nenhuma pendência!</p>`}`;
+    }
+    function renderRelatorioOfertas(d) {
+        return `<h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">RESUMO DE OFERTAS</h3>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:20px;">
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">TOTAL</div><div style="font-size:1.5rem; font-weight:900; color:#2ecc71;">R$ ${d.total.toFixed(2)}</div></div>
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">MÉDIA POR SÁBADO</div><div style="font-size:1.5rem; font-weight:900; color:#1a365d;">R$ ${d.mediaPorSabado.toFixed(2)}</div></div>
+            <div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.75rem; color:#475569;">MELHOR SÁBADO</div><div style="font-size:1.5rem; font-weight:900; color:#ffd700;">R$ ${d.melhorSabado.valor.toFixed(2)}</div><div style="font-size:0.75rem; color:#475569;">${d.melhorSabado.data}</div></div>
+        </div>
+        <h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">POR SÁBADO</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem; margin-bottom:20px;">
+            <thead><tr style="background:#1a365d; color:#fff;"><th style="padding:8px; border:1px solid #cbd5e1;">Data</th><th style="padding:8px; border:1px solid #cbd5e1;">Ofertas</th></tr></thead>
+            <tbody>${d.sabados.map(s => `<tr><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;"><b>${s.data}</b></td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center; color:#2ecc71; font-weight:bold;">R$ ${s.ofertas.toFixed(2)}</td></tr>`).join('')}</tbody>
+        </table>
+        <h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">POR UNIDADE</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+            <thead><tr style="background:#1a365d; color:#fff;"><th style="padding:8px; border:1px solid #cbd5e1;">Unidade</th><th style="padding:8px; border:1px solid #cbd5e1;">Ofertas</th><th style="padding:8px; border:1px solid #cbd5e1;">% do Total</th></tr></thead>
+            <tbody>${d.porUnidade.map(u => { const perc = d.total > 0 ? ((u.ofertas/d.total)*100).toFixed(1) : "0.0"; return `<tr><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;"><b>${u.nome}</b></td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center; color:#2ecc71; font-weight:bold;">R$ ${u.ofertas.toFixed(2)}</td><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${perc}%</td></tr>`; }).join('')}</tbody>
+        </table>`;
+    }
+    function renderRelatorioMis(d, nome) {
+        const labels = ["Encontros","Classes","Estudos","Ministrantes","Duplas","Batismos"];
+        return `<h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">TERMÔMETRO MISSIONÁRIO — ${nome.toUpperCase()}</h3>
+        <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:10px; margin-bottom:20px;">${d.totais.map((v, i) => `<div style="background:#f1f5f9; padding:12px; border-radius:8px; text-align:center;"><div style="font-size:0.7rem; color:#475569;">${labels[i]}</div><div style="font-size:1.3rem; font-weight:900; color:#1a365d;">${v}</div></div>`).join('')}</div>
+        <h3 style="color:#1a365d; border-bottom:2px solid #1a365d; padding-bottom:5px;">POR MÊS</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+            <thead><tr style="background:#1a365d; color:#fff;"><th style="padding:8px; border:1px solid #cbd5e1;">Mês</th>${labels.map(l => `<th style="padding:8px; border:1px solid #cbd5e1;">${l}</th>`).join('')}</tr></thead>
+            <tbody>${d.porMes.map(m => `<tr><td style="padding:6px; border:1px solid #cbd5e1; text-align:center;"><b>${m.mes}</b></td>${m.valores.map(v => `<td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${v || 0}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>`;
+    }
+
+    function renderRelatorioGeral() {
+        const tipo = document.getElementById('relgPeriodo').value, mesIdx = document.getElementById('relgMes').value;
+        const periodo = obterPeriodoRelatorio(tipo, mesIdx);
+        const crm = coletarDadosCRM(periodo); const mis = coletarDadosMis(periodo); const ofertas = coletarDadosOfertas(periodo);
+        const escalasCumprimento = {};
+        ['mu','lo','so','re','di','sa','pr'].forEach(col => { const d = coletarDadosEscala(periodo, col); escalasCumprimento[col] = { total:d.totalCultos, preenchidos:d.preenchidos, perc: d.totalCultos > 0 ? ((d.preenchidos/d.totalCultos)*100).toFixed(1) : "0.0" }; });
+        const metaAno = getMetaAno(periodo.ano); const batismosAno = mis.totais[5]; const percMeta = metaAno > 0 ? ((batismosAno/metaAno)*100).toFixed(1) : "0.0";
+        const mediaPresenca = crm.totalAtivos > 0 ? ((crm.totalPres/crm.totalAtivos)*100).toFixed(1) : "0.0";
+        const eventos = [];
+        periodo.meses.forEach(({ ano:a, mes }) => {
+            const sabadosDoMes = listarSabadosDoAno(a).filter(s => parseInt(s.split('_')[1]) === mes + 1);
+            sabadosDoMes.forEach(sabKey => { const [d, m, y] = sabKey.split('_'); const dtF = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; if (db.eventos_especiais?.[dtF]) eventos.push({ data:`${d}/${m}/${y}`, nome:db.eventos_especiais[dtF].nome }); });
+        });
+        const html = `
+        <div style="text-align:center; padding:40px 20px; background:linear-gradient(135deg, #1a365d, #0d1b2a); color:#fff; border-radius:10px; margin-bottom:25px;">
+            <h1 style="margin:0 0 10px 0; font-size:2rem; color:#ffd700;">IASD ESTRELA DALVA</h1>
+            <h2 style="margin:0 0 15px 0; color:#00d2ff; font-size:1.3rem;">RELATÓRIO GERAL CONSOLIDADO</h2>
+            <p style="margin:5px 0; font-size:1.1rem;"><b>Período:</b> ${periodo.label}</p>
+            <p style="margin:5px 0; font-size:0.9rem; opacity:0.8;">Gerado em ${new Date().toLocaleString('pt-BR')}</p>
+            <p style="margin:5px 0; font-size:0.9rem; opacity:0.8;">Emitido por: ${MINS[curUser] || curUser}</p>
+        </div>
+        <h2 style="color:#1a365d; border-bottom:3px solid #1a365d; padding-bottom:8px;">📌 RESUMO EXECUTIVO</h2>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:20px 0;">
+            <div style="background:#f0fdf4; padding:15px; border-radius:10px; text-align:center; border-left:4px solid #2ecc71;"><div style="font-size:0.75rem; color:#475569; font-weight:bold;">BATISMOS (${periodo.ano})</div><div style="font-size:1.8rem; font-weight:900; color:#2ecc71;">${batismosAno}</div><div style="font-size:0.75rem; color:#475569;">Meta: ${metaAno} (${percMeta}%)</div></div>
+            <div style="background:#eff6ff; padding:15px; border-radius:10px; text-align:center; border-left:4px solid #00d2ff;"><div style="font-size:0.75rem; color:#475569; font-weight:bold;">MÉDIA DE PRESENÇA</div><div style="font-size:1.8rem; font-weight:900; color:#00d2ff;">${mediaPresenca}%</div><div style="font-size:0.75rem; color:#475569;">${crm.totalPres} presenças</div></div>
+            <div style="background:#fff7ed; padding:15px; border-radius:10px; text-align:center; border-left:4px solid #ff7f50;"><div style="font-size:0.75rem; color:#475569; font-weight:bold;">UNIDADES ATIVAS</div><div style="font-size:1.8rem; font-weight:900; color:#ff7f50;">${Object.keys(crm.porUnidade).length}</div><div style="font-size:0.75rem; color:#475569;">${crm.sabadosComDados} sábados com dados</div></div>
+            <div style="background:#fef3c7; padding:15px; border-radius:10px; text-align:center; border-left:4px solid #ffd700;"><div style="font-size:0.75rem; color:#475569; font-weight:bold;">OFERTAS TOTAIS</div><div style="font-size:1.8rem; font-weight:900; color:#ffd700;">R$ ${ofertas.total.toFixed(2)}</div><div style="font-size:0.75rem; color:#475569;">Média: R$ ${ofertas.mediaPorSabado.toFixed(2)}/sábado</div></div>
+        </div>
+        <h2 style="color:#1a365d; border-bottom:3px solid #1a365d; padding-bottom:8px; margin-top:30px;">📖 ESCOLA SABATINA</h2>
+        ${renderRelatorioCRM(crm)}
+        <h2 style="color:#1a365d; border-bottom:3px solid #1a365d; padding-bottom:8px; margin-top:30px;">🌡️ TERMÔMETRO MISSIONÁRIO</h2>
+        ${renderRelatorioMis(mis, 'Geral')}
+        <h2 style="color:#1a365d; border-bottom:3px solid #1a365d; padding-bottom:8px; margin-top:30px;">📅 CUMPRIMENTO DE ESCALAS</h2>
+        <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+            <thead><tr style="background:#1a365d; color:#fff;"><th style="padding:10px; border:1px solid #cbd5e1;">Coluna</th><th style="padding:10px; border:1px solid #cbd5e1;">Total</th><th style="padding:10px; border:1px solid #cbd5e1;">Preenchidos</th><th style="padding:10px; border:1px solid #cbd5e1;">Cumprimento</th></tr></thead>
+            <tbody>
+                <tr><td style="padding:8px; border:1px solid #cbd5e1;"><b>Escola Sabatina</b></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.sa.total}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.sa.preenchidos}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#00d2ff;">${escalasCumprimento.sa.perc}%</td></tr>
+                <tr><td style="padding:8px; border:1px solid #cbd5e1;"><b>Pregador(a)</b></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.pr.total}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.pr.preenchidos}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#00d2ff;">${escalasCumprimento.pr.perc}%</td></tr>
+                <tr><td style="padding:8px; border:1px solid #cbd5e1;"><b>Música Especial</b></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.mu.total}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.mu.preenchidos}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#00d2ff;">${escalasCumprimento.mu.perc}%</td></tr>
+                <tr><td style="padding:8px; border:1px solid #cbd5e1;"><b>Louvor</b></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.lo.total}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.lo.preenchidos}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#00d2ff;">${escalasCumprimento.lo.perc}%</td></tr>
+                <tr><td style="padding:8px; border:1px solid #cbd5e1;"><b>Sonoplastia</b></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.so.total}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.so.preenchidos}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#00d2ff;">${escalasCumprimento.so.perc}%</td></tr>
+                <tr><td style="padding:8px; border:1px solid #cbd5e1;"><b>Recepção</b></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.re.total}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.re.preenchidos}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#00d2ff;">${escalasCumprimento.re.perc}%</td></tr>
+                <tr><td style="padding:8px; border:1px solid #cbd5e1;"><b>Diaconato</b></td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.di.total}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center;">${escalasCumprimento.di.preenchidos}</td><td style="padding:8px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#00d2ff;">${escalasCumprimento.di.perc}%</td></tr>
+            </tbody>
+        </table>
+        <h2 style="color:#1a365d; border-bottom:3px solid #1a365d; padding-bottom:8px; margin-top:30px;">🔥 EVENTOS ESPECIAIS</h2>
+        ${eventos.length > 0 ? `<ul style="font-size:0.9rem; color:#1a365d;">${eventos.map(e => `<li><b>${e.data}</b> — ${e.nome}</li>`).join('')}</ul>` : `<p style="color:#475569; text-align:center; padding:10px;">Nenhum evento no período.</p>`}
+        <h2 style="color:#1a365d; border-bottom:3px solid #1a365d; padding-bottom:8px; margin-top:30px;">📎 ANEXOS</h2>
+        ${(() => { let anexos = []; periodo.meses.forEach(({ ano:a, mes }) => { const docsAnoMes = db.docs?.[a]?.[mes] || []; docsAnoMes.forEach(doc => anexos.push({ mes:MESES[mes], nome:doc.nome, para:doc.para })); }); if (anexos.length === 0) return `<p style="color:#475569; text-align:center; padding:10px;">Nenhum documento no período.</p>`; return `<ul style="font-size:0.85rem; color:#1a365d;">${anexos.map(a => `<li>[${a.mes}] ${a.nome} — ${a.para}</li>`).join('')}</ul>`; })()}
+        <div style="margin-top:40px; padding-top:20px; border-top:2px solid #1a365d; text-align:center; font-size:0.85rem; color:#475569;">
+            <p>Relatório gerado automaticamente pelo Sistema IASD Estrela Dalva</p>
+            <p style="margin-top:30px;">_________________________________________<br>Responsável: ${getAnciaoAno(periodo.ano, parseInt(mesIdx)) || 'Pastor / Gerência'}</p>
+        </div>`;
+        document.getElementById('relgConteudo').innerHTML = html;
+    }
+
+    function exportarRelatorioDeptoPDF() { const depto = document.getElementById('relDepto').value; const info = DEPTOS_RELATORIO[depto]; const opt = { margin:0.5, filename:`Relatorio_${info.nome.replace(/\s+/g,'_')}_${ANO_ATIVO}.pdf`, html2canvas:{ scale:2, backgroundColor:'#ffffff' }, jsPDF:{ unit:'in', format:'a4', orientation:'portrait' } }; html2pdf().set(opt).from(document.getElementById('relConteudo')).save(); }
+    function exportarRelatorioGeralPDF() { const opt = { margin:0.5, filename:`Relatorio_Geral_IASD_${ANO_ATIVO}.pdf`, html2canvas:{ scale:2, backgroundColor:'#ffffff' }, jsPDF:{ unit:'in', format:'a4', orientation:'portrait' } }; html2pdf().set(opt).from(document.getElementById('relgConteudo')).save(); }
+    async function salvarRelatorioNuvem() {
+        const depto = document.getElementById('relDepto').value; const info = DEPTOS_RELATORIO[depto];
+        const periodo = obterPeriodoRelatorio(document.getElementById('relPeriodo').value, document.getElementById('relMes').value);
+        const nome = prompt("Nome do relatório:", `${info.nome} - ${periodo.label}`); if (!nome) return;
+        showStatus("Salvando...", "saving");
+        try { await dbCloud.collection('relatorios_salvos').add({ tipo:'departamento', departamento:depto, nome:nome.toUpperCase(), periodo:periodo.label, ano:periodo.ano, geradoPor:curUser, data:new Date().toLocaleString('pt-BR'), criadoEm:Date.now(), html:document.getElementById('relConteudo').innerHTML }); showStatus("✅ Salvo", "saved"); }
+        catch(e) { alert("Erro: " + e.message); }
+    }
+    async function salvarRelatorioGeralNuvem() {
+        const periodo = obterPeriodoRelatorio(document.getElementById('relgPeriodo').value, document.getElementById('relgMes').value);
+        const nome = prompt("Nome do relatório:", `Relatório Geral - ${periodo.label}`); if (!nome) return;
+        showStatus("Salvando...", "saving");
+        try { await dbCloud.collection('relatorios_salvos').add({ tipo:'geral', nome:nome.toUpperCase(), periodo:periodo.label, ano:periodo.ano, geradoPor:curUser, data:new Date().toLocaleString('pt-BR'), criadoEm:Date.now(), html:document.getElementById('relgConteudo').innerHTML }); showStatus("✅ Salvo", "saved"); }
+        catch(e) { alert("Erro: " + e.message); }
     }
 </script>
 </body>
