@@ -136,9 +136,6 @@
             cursor: default;
             background: linear-gradient(90deg, rgba(26,54,93,0.6), rgba(22,33,62,0.6));
         }
-        body.cards-ativo .bloco-principal > .section-header:hover {
-            background: linear-gradient(90deg, rgba(26,54,93,0.8), rgba(22,33,62,0.8));
-        }
         body.cards-ativo .bloco-principal > .section-header .section-toggle-btn {
             display: none;
         }
@@ -174,20 +171,39 @@
             box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
             transform: scale(1.05);
         }
-        /* Quando o corpo está no popup */
         body.cards-ativo .bloco-principal .bloco-corpo.em-popup {
             display: block !important;
         }
 
-        /* Painel admin em modo card: só o bloco principal fica oculto até abrir */
+        /* Painel admin em modo card: esconde o painel original */
         body.cards-ativo #adminPanel {
             display: none !important;
         }
-        body.cards-ativo .bloco-painel-admin {
-            display: block;
-        }
         body:not(.cards-ativo) .bloco-painel-admin {
-            display: none;
+            display: none !important;
+        }
+
+        /* REGRA CRÍTICA: quando o painel admin está DENTRO do popup, força visibilidade */
+        #popBloco #adminPanel,
+        #popBlocoBody #adminPanel {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+        }
+        #popBloco #adminPanel .admin-grid,
+        #popBlocoBody #adminPanel .admin-grid {
+            grid-template-columns: 1fr 1fr !important;
+        }
+        @media (max-width: 900px) {
+            #popBloco #adminPanel .admin-grid,
+            #popBlocoBody #adminPanel .admin-grid {
+                grid-template-columns: 1fr !important;
+            }
         }
 
         /* Popup de bloco principal */
@@ -219,20 +235,11 @@
             flex: 1;
             overflow-y: auto;
             padding: 20px;
+            background: var(--bg);
         }
-        /* Quando o bloco está no popup, precisa ser visível */
         #popBloco .bloco-corpo {
             display: block !important;
         }
-        #popBloco .bloco-principal {
-            margin-bottom: 0;
-            border: none;
-            background: transparent;
-        }
-
-        /* Resumos dos cards */
-        .bloco-resumo-vazio { display: none; }
-        body.cards-ativo .bloco-resumo-vazio { display: block; }
 
         @media (max-width: 1100px) {
             .admin-grid { grid-template-columns: 1fr 1fr; }
@@ -303,7 +310,7 @@
         <button id="btnDados" class="btn-modern" style="border-color:var(--orange); color:var(--orange); display:none;" onclick="abrirPop()">📊 TERMÔMETRO</button>
     </div>
 
-    <!-- CARD DO PAINEL ADMIN (visível só para logados em modo cards; conteúdo real fica em #adminPanel) -->
+    <!-- CARD DO PAINEL ADMIN (só logados em modo cards) -->
     <div class="bloco-principal bloco-painel-admin" id="blocoPainelAdmin" data-bloco-id="adminPanel">
         <div class="section-header">
             <h3>⚙️ PAINEL ADMINISTRATIVO</h3>
@@ -314,6 +321,7 @@
         </div>
     </div>
 
+    <!-- PAINEL ADMIN REAL (fica oculto no modo card e é movido para o popup ao abrir) -->
     <div id="adminPanel" class="admin-box no-print">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--orange); padding-bottom: 10px;">
             <h3 style="margin: 0; color: var(--gold); font-size: 1.3rem;">⚙️ Painel Administrativo</h3>
@@ -920,124 +928,92 @@
         if (usaCards) document.body.classList.add('cards-ativo');
         else document.body.classList.remove('cards-ativo');
 
-        // Controla visibilidade do cartão da escola sabatina
+        // Cartão escola sabatina
         const secCartao = document.getElementById('secCartaoUnidade');
         const isAdminSabatina = ['admin','ger','sabatina'].includes(curUser) || isUnidade;
-        if (secCartao) {
-            secCartao.style.display = isAdminSabatina ? 'block' : 'none';
-        }
-        // Em modo cards, o painel admin fica oculto (só o cartão visível)
-        const adminPanel = document.getElementById('adminPanel');
-        if (adminPanel) {
-            adminPanel.style.display = (usaCards) ? 'none' : (isAdmin ? 'block' : 'none');
+        if (secCartao) secCartao.style.display = isAdminSabatina ? 'block' : 'none';
+
+        // Painel admin: só o CARD fica visível em modo cards
+        const blocoPainelAdmin = document.getElementById('blocoPainelAdmin');
+        if (blocoPainelAdmin) {
+            const isAdmin = ['admin','ger'].includes(curUser);
+            blocoPainelAdmin.style.display = (isAdmin && usaCards) ? 'block' : 'none';
         }
 
-        // Atualiza resumos
+        // Resumos
         if (usaCards) {
             const resEscala = document.getElementById('resumoEscala');
-            if (resEscala) {
-                const mIdx = parseInt(document.getElementById('selMes').value || new Date().getMonth());
-                resEscala.innerText = `Escala de ${MESES[mIdx]} / ${ANO_ATIVO}`;
-            }
+            if (resEscala) { const mIdx = parseInt(document.getElementById('selMes').value || new Date().getMonth()); resEscala.innerText = `Escala de ${MESES[mIdx]} / ${ANO_ATIVO}`; }
             const resPlan = document.getElementById('resumoPlan');
             if (resPlan) resPlan.innerText = `Planejamento anual ${ANO_ATIVO}`;
             const resDocs = document.getElementById('resumoDocs');
-            if (resDocs) {
-                const mIdx = parseInt(document.getElementById('selMes').value || new Date().getMonth());
-                const qtd = (db.docs?.[ANO_ATIVO]?.[mIdx] || []).length;
-                resDocs.innerText = `${qtd} documento(s) em ${MESES[mIdx]} / ${ANO_ATIVO}`;
-            }
+            if (resDocs) { const mIdx = parseInt(document.getElementById('selMes').value || new Date().getMonth()); const qtd = (db.docs?.[ANO_ATIVO]?.[mIdx] || []).length; resDocs.innerText = `${qtd} documento(s) em ${MESES[mIdx]} / ${ANO_ATIVO}`; }
             const resTerm = document.getElementById('resumoTermometro');
             if (resTerm) resTerm.innerText = `Gráficos do termômetro ${ANO_ATIVO}`;
             const resLinks = document.getElementById('resumoLinks');
-            if (resLinks) {
-                const qtd = (db.links_externos || []).length;
-                resLinks.innerText = `${qtd} link(s) cadastrado(s)`;
-            }
+            if (resLinks) { const qtd = (db.links_externos || []).length; resLinks.innerText = `${qtd} link(s) cadastrado(s)`; }
             const resCartao = document.getElementById('resumoCartao');
-            if (resCartao) {
-                const qtdUn = Object.keys(db.unidades_acao || {}).length;
-                resCartao.innerText = `${qtdUn} unidade(s) cadastrada(s)`;
-            }
+            if (resCartao) { const qtdUn = Object.keys(db.unidades_acao || {}).length; resCartao.innerText = `${qtdUn} unidade(s) cadastrada(s)`; }
             const resAdmin = document.getElementById('resumoPainelAdmin');
-            if (resAdmin) {
-                const qtdM = Object.keys(MINS).length - 2;
-                resAdmin.innerText = `${qtdM} ministérios · anciãos · senhas · backups`;
-            }
+            if (resAdmin) { const qtdM = Object.keys(MINS).length - 2; resAdmin.innerText = `${qtdM} ministérios · anciãos · senhas · backups`; }
         }
     }
 
-    let _blocoAberto = null; // { wrapperId, corpoId, parentOriginal }
+    let _blocoAberto = null;
+
     function abrirBlocoPopup(wrapperId, titulo) {
-        if (document.body.classList.contains('cards-ativo') === false) {
-            // Visitante: não faz nada — blocos ficam abertos normalmente
-            return;
-        }
+        if (!document.body.classList.contains('cards-ativo')) return;
         const wrapper = document.getElementById(wrapperId);
         if (!wrapper) return;
-        const corpo = wrapper.querySelector('.bloco-corpo') || wrapper.querySelector('#areaEscalaPrincipal') || wrapper;
-        if (!corpo) return;
 
         document.getElementById('popBlocoTitulo').innerText = titulo;
         const popBody = document.getElementById('popBlocoBody');
         popBody.innerHTML = '';
 
-        // Guarda o wrapper original
-        _blocoAberto = { wrapperId, corpoEl: corpo, parentOriginal: corpo.parentNode };
-        corpo.classList.add('em-popup');
-        popBody.appendChild(corpo);
-        document.getElementById('popBloco').style.display = 'flex';
-
-        // Se for o painel admin, garante que está visível dentro do popup
         if (wrapperId === 'adminPanel') {
-            const adminPanel = document.getElementById('adminPanel');
-            if (adminPanel) {
-                adminPanel.style.display = 'block';
-                adminPanel.style.border = 'none';
-                adminPanel.style.padding = '0';
-                adminPanel.style.background = 'transparent';
-                // Move o adminPanel inteiro para o popup
-                popBody.innerHTML = '';
-                _blocoAberto = { wrapperId, corpoEl: adminPanel, parentOriginal: adminPanel.parentNode };
-                popBody.appendChild(adminPanel);
-                adminPanel.classList.add('em-popup');
-            }
+            // Garante conteúdo preenchido
+            renderAdmin();
+            // Guarda referência
+            _blocoAberto = { wrapperId, corpoEl: wrapper, parentOriginal: wrapper.parentNode };
+            // Move o painel real para o popup
+            popBody.appendChild(wrapper);
+            // Força visibilidade inline (o CSS já tem regra, mas reforço)
+            wrapper.style.display = 'block';
+        } else {
+            const corpo = wrapper.querySelector('.bloco-corpo') || wrapper.querySelector('#areaEscalaPrincipal') || wrapper;
+            if (!corpo) return;
+            _blocoAberto = { wrapperId, corpoEl: corpo, parentOriginal: corpo.parentNode };
+            corpo.classList.add('em-popup');
+            popBody.appendChild(corpo);
         }
 
-        // Se for o cartão da escola sabatina, garante que initCartaoUnidade rodou
+        document.getElementById('popBloco').style.display = 'flex';
+
         if (wrapperId === 'secCartaoUnidade' && typeof initCartaoUnidade === 'function') {
             setTimeout(() => initCartaoUnidade(), 100);
         }
-        // Se for o termômetro, atualiza o chart
         if (wrapperId === 'wrapperGraficoGeral' && typeof updateChart === 'function') {
-            setTimeout(() => updateChart(parseInt(document.getElementById('selMes').value || new Date().getMonth())), 100);
+            setTimeout(() => updateChart(parseInt(document.getElementById('selMes').value || new Date().getMonth())), 150);
+        }
+        if (wrapperId === 'adminPanel') {
+            setTimeout(() => renderAdmin(), 50);
         }
     }
 
     function fecharBlocoPopup() {
-        if (!_blocoAberto) {
-            document.getElementById('popBloco').style.display = 'none';
-            return;
-        }
-        const { corpoEl, parentOriginal } = _blocoAberto;
-        if (corpoEl && parentOriginal) {
-            corpoEl.classList.remove('em-popup');
-            parentOriginal.appendChild(corpoEl);
-        }
-        if (_blocoAberto.wrapperId === 'adminPanel') {
-            const adminPanel = document.getElementById('adminPanel');
-            if (adminPanel) {
-                adminPanel.style.border = '';
-                adminPanel.style.padding = '';
-                adminPanel.style.background = '';
-                // Reaplica a regra de visibilidade
-                if (document.body.classList.contains('cards-ativo')) adminPanel.style.display = 'none';
-                else adminPanel.style.display = 'block';
+        if (_blocoAberto) {
+            const { corpoEl, parentOriginal, wrapperId } = _blocoAberto;
+            if (corpoEl && parentOriginal) {
+                corpoEl.classList.remove('em-popup');
+                parentOriginal.appendChild(corpoEl);
+                if (wrapperId === 'adminPanel') {
+                    corpoEl.style.display = '';
+                }
             }
+            _blocoAberto = null;
         }
         document.getElementById('popBloco').style.display = 'none';
         document.getElementById('popBlocoBody').innerHTML = '';
-        _blocoAberto = null;
     }
 
     document.addEventListener('keydown', function(e) {
@@ -1097,19 +1073,13 @@
         document.getElementById('btnRelatorioSabatina').style.display = (isAdmin || curUser === 'sabatina') ? 'block' : 'none';
 
         const modelosDiv = document.getElementById('modelosCronograma');
-        if (modelosDiv) { modelosDiv.style.display = isAdmin ? 'flex' : 'none'; }
+        if (modelosDiv) modelosDiv.style.display = isAdmin ? 'flex' : 'none';
 
         if (!isV && !isUnidade) {
             document.getElementById('adminCronControls').style.display = 'flex';
             document.getElementById('btnCronAddSecao').style.display = isAdmin ? 'block' : 'none';
         } else {
             document.getElementById('adminCronControls').style.display = 'none';
-        }
-
-        // Bloco do painel admin (card)
-        const blocoPainelAdmin = document.getElementById('blocoPainelAdmin');
-        if (blocoPainelAdmin) {
-            blocoPainelAdmin.style.display = (isAdmin && usaCards) ? 'block' : 'none';
         }
 
         // Escala
@@ -1142,12 +1112,8 @@
             corpoPlan.innerHTML += `<tr style="border-bottom:1px solid var(--border);"><td style="width:120px; color:var(--gold); padding:10px;"><b>${m}</b></td><td><textarea ${!isAdmin?'disabled':''} style="background:transparent; color:var(--text); border:none; width:100%;" onchange="if(!db.plan_anual[${ANO_ATIVO}])db.plan_anual[${ANO_ATIVO}]={}; db.plan_anual[${ANO_ATIVO}][${i}]=this.value; save();" oninput="autoResize(this)">${db.plan_anual?.[ANO_ATIVO]?.[i] || ''}</textarea></td></tr>`;
         });
 
-        if(isAdmin && !usaCards) {
-            document.getElementById('adminPanel').style.display='block';
-            renderAdmin();
-        } else if (isAdmin && usaCards) {
-            renderAdmin();
-        }
+        // Garante que o painel admin (onde quer que esteja: no DOM principal ou no popup) está populado
+        renderAdmin();
 
         updateChart(mIdx); renderArquivosPublicos(); renderLinksPublicos(); updateProgresso();
         setTimeout(() => { document.querySelectorAll('textarea').forEach(el => autoResize(el)); }, 200);
@@ -1245,10 +1211,12 @@
     }
 
     function renderAdmin() {
-        const lista = document.getElementById('listaMinisterios'); lista.innerHTML = "";
+        const lista = document.getElementById('listaMinisterios'); if(!lista) return;
+        lista.innerHTML = "";
         Object.keys(MINS).filter(m => !['admin','ger'].includes(m)).forEach(m => { lista.innerHTML += `<button class="btn-min ${window.minSelecionado===m?'active':''}" onclick="window.minSelecionado='${m}'; renderAdmin();">${MINS[m]}</button>`; });
 
-        const gM = document.getElementById('gridMeses'); gM.innerHTML = "";
+        const gM = document.getElementById('gridMeses'); if(!gM) return;
+        gM.innerHTML = "";
         MESES.forEach((m, i) => {
             const valAtual = getAnciaoAno(ANO_ATIVO, i);
             gM.innerHTML += `<div style="margin-bottom:3px;"><small>${m} (${ANO_ATIVO})</small><input class="input-dark" value="${valAtual}" onchange="setAnciaoAno(${ANO_ATIVO}, ${i}, this.value); save();"></div>`;
@@ -1265,19 +1233,21 @@
 
         document.getElementById('metaBatismos').value = getMetaAno(ANO_ATIVO);
 
-        const tC = document.getElementById('corpoCreds'); tC.innerHTML = "";
+        const tC = document.getElementById('corpoCreds'); if(!tC) return;
+        tC.innerHTML = "";
         Object.keys(MINS).filter(k => k !== 'pastor').forEach(k => {
             tC.innerHTML += `<tr><td style="padding:4px 0;">${MINS[k]}</td><td style="color:var(--neon); font-weight:bold; padding-left:10px;">${k}</td><td style="padding-left:10px; display:flex;"><input type="password" id="p_${k}" class="input-dark" value="${db.senhas?.[k]||''}" onchange="if(!db.senhas)db.senhas={}; db.senhas['${k}']=this.value;save();"><button onclick="togglePass('p_${k}')" style="background:none; border:none; cursor:pointer; color:var(--text);">👁️</button></td></tr>`;
         });
 
-        const gA = document.getElementById('gridApoioAnciao'); gA.innerHTML = "";
+        const gA = document.getElementById('gridApoioAnciao'); if(!gA) return;
+        gA.innerHTML = "";
         const listaAnc = getListaAnciaos();
         Object.keys(MINS).filter(k => !['admin','ger','pastor'].includes(k)).forEach(mKey => {
             let options = listaAnc.map(anc => `<option value="${anc}" ${db.apoio_anciao?.[mKey] === anc ? 'selected' : ''}>${anc}</option>`).join('');
             gA.innerHTML += `<div style="margin-bottom:6px;"><small>${MINS[mKey]}</small><select class="input-dark" onchange="if(!db.apoio_anciao)db.apoio_anciao={}; db.apoio_anciao['${mKey}']=this.value; save();"><option value="">--</option>${options}</select></div>`;
         });
 
-        if(db.aviso_ticker) document.getElementById('inputTicker').value = db.aviso_ticker;
+        if(db.aviso_ticker) { const it = document.getElementById('inputTicker'); if(it) it.value = db.aviso_ticker; }
 
         const unAncSel = document.getElementById('unAnciao');
         if(unAncSel) { unAncSel.innerHTML = listaAnc.map(a => `<option value="${a}">${a}</option>`).join(''); }
